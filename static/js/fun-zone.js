@@ -54,8 +54,8 @@
     function PlantSprite(pathData, x) {
         this.data = pathData;
         this.x = x;
-        this.width = 50;
-        this.height = 70;
+        this.width = 65;
+        this.height = 65;
         this.baseY = 0;
         this.y = 0;
 
@@ -336,8 +336,8 @@
             id: 'd_' + Date.now(),
             strokes: JSON.parse(JSON.stringify(currentStrokes)),
             createdAt: Date.now(),
-            width: 160,
-            height: 90
+            width: 140,
+            height: 140
         };
 
         // Persist
@@ -542,7 +542,7 @@
                     // Tulip cup (right petal)
                     { points: [{ x: 0.5, y: 0.35 }, { x: 0.68, y: 0.22 }, { x: 0.62, y: 0.08 }, { x: 0.5, y: 0.12 }], color: '#e63946', width: 3, tool: 'pen' }
                 ],
-                createdAt: 0, width: 160, height: 90
+                createdAt: 0, width: 140, height: 140
             },
             // Daisy — stem + petals around center
             {
@@ -562,7 +562,7 @@
                     // Center dot
                     { points: circlePoints(0.5, 0.31, 0.04), color: '#e9c46a', width: 2, tool: 'pen' }
                 ],
-                createdAt: 0, width: 160, height: 90
+                createdAt: 0, width: 140, height: 140
             },
             // Cactus — thick body + arms + small dots
             {
@@ -580,7 +580,7 @@
                     // Small flower on top
                     { points: [{ x: 0.48, y: 0.10 }, { x: 0.50, y: 0.05 }, { x: 0.52, y: 0.10 }], color: '#e76f51', width: 2, tool: 'pen' }
                 ],
-                createdAt: 0, width: 160, height: 90
+                createdAt: 0, width: 140, height: 140
             },
             // Fern / grass — multiple blades from base
             {
@@ -596,7 +596,7 @@
                     { points: [{ x: 0.35, y: 0.25 }, { x: 0.33, y: 0.22 }], color: '#40916c', width: 2, tool: 'pen' },
                     { points: [{ x: 0.65, y: 0.22 }, { x: 0.67, y: 0.19 }], color: '#40916c', width: 2, tool: 'pen' }
                 ],
-                createdAt: 0, width: 160, height: 90
+                createdAt: 0, width: 140, height: 140
             },
             // Sunflower — large center + petals + tall stem
             {
@@ -619,7 +619,7 @@
                     // Brown center
                     { points: circlePoints(0.50, 0.28, 0.05), color: '#6b4226', width: 2, tool: 'pen' }
                 ],
-                createdAt: 0, width: 160, height: 90
+                createdAt: 0, width: 140, height: 140
             }
         ];
         storedPaths = defaults;
