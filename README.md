@@ -19,9 +19,11 @@ Open `localhost:8000` in your browser.
 ## Structure
 
 ```
-index.html          - everything is here
-static/css/style.css - all the styles
-public/images/      - just the profile photo
+index.html            - everything is here
+static/css/style.css  - all the styles
+static/js/main.js     - scroll highlighting, dark mode, mobile menu
+static/js/fun-zone.js - the garden thing (see below)
+public/images/        - just the profile photo
 ```
 
 ## The highlighting system
@@ -37,6 +39,16 @@ Uses `requestAnimationFrame` to avoid jank. Offset is 200px from top to account 
 Went with JetBrains Mono for headings because I like monospace fonts and it doesn't look too "coder-bro". Inter for body text. Blue accent color that works in both light and dark mode.
 
 No animations or transitions beyond the border highlighting. The Bay Area Post Club style is about restraint - lots of white space, clear hierarchy, no unnecessary motion.
+
+## The garden
+
+There's a small interactive strip at the bottom of the page, right above the footer. It's a garden. Little plants march across a green gradient and you can draw your own and add them to the parade.
+
+Inspired by [gradient.horse](https://gradient.horse) by Michail Rybakov. That site does something similar with shapes on a gradient background. I liked the idea and made it plant-themed.
+
+How it works: you draw on a tiny canvas, hit "plant it", and your drawing joins the parade. Everything saves to localStorage so your plants survive page reloads. Comes with five default plants (tulip, daisy, cactus, fern, sunflower) so it's not empty on first visit.
+
+Click any marching plant and it sways. That's it. It's just a nice thing at the bottom of the page.
 
 ## Contact form
 
