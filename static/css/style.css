@@ -41,7 +41,7 @@
 }
 
 body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', roboto, sans-serif;
+    font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
     background-color: var(--bg-primary);
     color: var(--text-primary);
     line-height: 1.8;
@@ -81,7 +81,7 @@ h4 { font-size: 1.125rem; }
 h5 { font-size: 1rem; }
 
 p {
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     font-size: 0.9375rem;
     line-height: 1.7;
     color: var(--text-secondary);
@@ -100,7 +100,7 @@ p {
 }
 
 .dark-mode-toggle {
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     background: transparent;
     color: var(--text-secondary);
     border: 1px solid var(--border-color);
@@ -377,7 +377,7 @@ p {
 }
 
 .hero-description {
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     font-size: 1.125rem;
     color: var(--text-secondary);
     margin-bottom: 2rem;
@@ -627,7 +627,7 @@ p {
 
 .research-highlight h4 {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 1.75rem;
+    font-size: 1.25rem;
     font-weight: 600;
     margin-bottom: 1.5rem;
     letter-spacing: -0.5px;
@@ -693,7 +693,7 @@ p {
 }
 
 .highlight-item span {
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     font-size: 0.875rem;
     opacity: 1;
     color: var(--text-secondary);
@@ -770,7 +770,7 @@ p {
 }
 
 .education-meta {
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     font-size: 0.875rem;
     color: var(--text-secondary);
     margin: 0;
@@ -779,7 +779,7 @@ p {
 }
 
 .education-item p:last-child {
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     font-size: 0.9375rem;
     line-height: 1.7;
     color: var(--text-secondary);
@@ -886,7 +886,7 @@ p {
 }
 
 .experience-meta {
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     font-size: 0.875rem;
     color: var(--text-secondary);
     margin: 0;
@@ -895,7 +895,7 @@ p {
 }
 
 .experience-item p:last-child {
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     font-size: 0.9375rem;
     line-height: 1.7;
     color: var(--text-secondary);
@@ -909,7 +909,7 @@ p {
 }
 
 .experience-item ul li {
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     font-size: 0.9375rem;
     line-height: 1.7;
     color: var(--text-secondary);
@@ -957,7 +957,7 @@ p {
 }
 
 .skill-category p {
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     font-size: 0.9375rem;
     line-height: 1.7;
     color: var(--text-secondary);
@@ -1110,7 +1110,7 @@ p {
 }
 
 .project-item p {
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     color: var(--text-secondary);
     margin-bottom: 1rem;
     line-height: 1.7;
@@ -1221,7 +1221,7 @@ p {
 }
 
 .timeline-content p {
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     color: var(--text-secondary);
     font-size: 0.9375rem;
     line-height: 1.7;
@@ -1265,7 +1265,7 @@ p {
 }
 
 .skill-tag {
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     padding: 0;
     border-radius: 0;
     font-size: 1rem;
@@ -1374,7 +1374,7 @@ p {
 }
 
 .volunteer-item p {
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     color: var(--text-secondary);
     margin-bottom: 1rem;
     line-height: 1.7;
@@ -1471,7 +1471,7 @@ p {
 
 .contact-form-mini input,
 .contact-form-mini textarea {
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     padding: 1rem;
     border: 1px solid var(--border-color);
     border-radius: 0;
