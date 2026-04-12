@@ -116,7 +116,7 @@
                         <span><i class="fas fa-university"></i> University of Aberdeen</span>
                         <span><i class="fas fa-calendar"></i> Jan - May 2025</span>
                     </div>
-                    <p>Looking at how language models understand historical content and whether they have biases toward certain time periods. Using linear programming methods to analyze patterns in training data from the 1850s to 2020s. My goal is to create better ways to check AI systems for fairness without needing access to their training data.</p>
+                    <p>Extended <a href="https://arxiv.org/abs/2407.16607" target="_blank" rel="noopener noreferrer">Hayase et al.'s (2024)</a> BPE/LP data mixture inference framework from language detection to temporal distribution inference, applying it to English text spanning 1850s–2020s. Tested 10 tokenizers (GPT-2, BERT, RoBERTa, and SentencePiece/WordPiece families) against four controlled temporal distributions. Found a consistent systematic bias across all tokenizer families: overestimation of pre-1940s content (avg error +0.14 to +0.21) and underestimation of post-1950s content (avg error −0.17 to −0.18). The method achieves log₁₀(MSE) of −1.78 to −2.24 compared to the −7.3 benchmark for language inference, insufficient for precise quantification but sufficient to characterise systematic temporal bias patterns without access to model training data.</p>
 
                     <div style="margin-top: 1rem;">
                         <a class="btn btn-outline" data-toggle="collapse" href="#researchDetails" role="button" aria-expanded="false" aria-controls="researchDetails" style="display: inline-flex; align-items: center; gap: 0.5rem;">
@@ -126,18 +126,9 @@
 
                     <div class="collapse" id="researchDetails" style="margin-top: 1.5rem;">
                         <div style="padding: 1.5rem; background: var(--bg-primary); border-left: 3px solid var(--accent-primary); border-radius: 2px;">
-                            <h5 style="margin-bottom: 1rem; color: var(--accent-primary);">What I Did</h5>
-                            <p>Analyzed how LLM tokenizers handle text from different time periods. Used linear programming on tokenizer merge rules to infer when training data came from - adapted Hayase et al.'s method for language mixture analysis to temporal analysis.</p>
+                            <p>Looking at how language models understand historical content and whether they have biases toward certain time periods. Using linear programming methods to analyse patterns in training data from the 1850s to 2020s, revealing how AI systems handle text across different eras without needing access to their training data.</p>
 
-                            <h5 style="margin-top: 1.5rem; margin-bottom: 1rem; color: var(--accent-primary);">Key Findings</h5>
-                            <p>Tested 6 tokenizers (GPT-2, GPT-3.5, GPT-4, BERT, RoBERTa, Claude) on text from 1850s-2020s. Found consistent pattern: models <strong>overestimate pre-1920s content</strong> and <strong>underestimate post-1950s content</strong>. Compression efficiency drops 15-40% on historical text compared to contemporary sources.</p>
-
-                            <p>The method isn't accurate enough for precise quantification (Log₁₀(MSE) -1.8 to -2.2 vs -7.3 benchmark for language inference), but it reveals systematic bias patterns without needing access to training data.</p>
-
-                            <h5 style="margin-top: 1.5rem; margin-bottom: 1rem; color: var(--accent-primary);">Why It Matters</h5>
-                            <p>Medical terminology changes over time and varies across institutions. These tokenizer biases could affect NLP systems processing old patient records or documentation from different hospitals.</p>
-
-                            <p>More broadly: shows current LLMs misrepresent temporal characteristics of their training data. The black-box auditing approach works without proprietary data access, which matters for AI fairness evaluation.</p>
+                            <p style="margin-top: 1rem;">BPE tokenizers operate at the character level, but temporal change is fundamentally semantic. This mismatch means the bias is consistent across BPE, SentencePiece, and WordPiece implementations, not specific to any one tool. The findings have implications for NLP systems that process historical records, such as medical documentation from different time periods.</p>
                         </div>
                     </div>
 
@@ -559,7 +550,7 @@
 </section>
 
 <!-- Garden — Interactive Plant Parade -->
-<section class="fun-zone" id="funZone" aria-label="Interactive garden — draw a plant">
+<section class="fun-zone" id="funZone" aria-label="Interactive garden: draw a plant">
     <div class="fun-zone-gradient"></div>
     <div class="fun-zone-content">
         <div class="parade-wrapper">
