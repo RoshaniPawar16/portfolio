@@ -82,6 +82,10 @@ h5 { font-size: 1rem; }
 
 p {
     font-family: 'Inter', sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
+    margin-bottom: 0;
 }
 
 /* ============================================ */
@@ -779,9 +783,9 @@ p {
 
 .education-item p:last-child {
     font-family: 'Inter', sans-serif;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: var(--text-primary);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
     margin: 0;
 }
 
@@ -801,8 +805,14 @@ p {
     color: white;
 }
 
+.badge-past {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
 .badge-distinction {
-    background: var(--bg-tertiary);
+    background: var(--bg-secondary);
     color: var(--text-primary);
     border: 1px solid var(--border-color);
 }
@@ -888,9 +898,9 @@ p {
 
 .experience-item p:last-child {
     font-family: 'Inter', sans-serif;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: var(--text-primary);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
     margin: 0;
 }
 
@@ -902,9 +912,9 @@ p {
 
 .experience-item ul li {
     font-family: 'Inter', sans-serif;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: var(--text-primary);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
     margin-bottom: 0.5rem;
     position: relative;
 }
@@ -950,9 +960,9 @@ p {
 
 .skill-category p {
     font-family: 'Inter', sans-serif;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: var(--text-primary);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
     margin: 0;
 }
 
