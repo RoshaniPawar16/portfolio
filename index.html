@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Roshani Pawar - AI Enthusiast & Developer | Portfolio</title>
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <!-- Bootstrap CSS -->
     <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -125,16 +125,16 @@
                     </div>
 
                     <div class="collapse" id="researchDetails" style="margin-top: 1.5rem;">
-                        <div style="padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border-left: 3px solid #00d4ff; border-radius: 8px;">
-                            <h5 style="margin-bottom: 1rem; color: #00d4ff;">What I Did</h5>
+                        <div style="padding: 1.5rem; background: var(--bg-primary); border-left: 3px solid var(--accent-primary); border-radius: 2px;">
+                            <h5 style="margin-bottom: 1rem; color: var(--accent-primary);">What I Did</h5>
                             <p>Analyzed how LLM tokenizers handle text from different time periods. Used linear programming on tokenizer merge rules to infer when training data came from - adapted Hayase et al.'s method for language mixture analysis to temporal analysis.</p>
 
-                            <h5 style="margin-top: 1.5rem; margin-bottom: 1rem; color: #00d4ff;">Key Findings</h5>
+                            <h5 style="margin-top: 1.5rem; margin-bottom: 1rem; color: var(--accent-primary);">Key Findings</h5>
                             <p>Tested 6 tokenizers (GPT-2, GPT-3.5, GPT-4, BERT, RoBERTa, Claude) on text from 1850s-2020s. Found consistent pattern: models <strong>overestimate pre-1920s content</strong> and <strong>underestimate post-1950s content</strong>. Compression efficiency drops 15-40% on historical text compared to contemporary sources.</p>
 
                             <p>The method isn't accurate enough for precise quantification (Log₁₀(MSE) -1.8 to -2.2 vs -7.3 benchmark for language inference), but it reveals systematic bias patterns without needing access to training data.</p>
 
-                            <h5 style="margin-top: 1.5rem; margin-bottom: 1rem; color: #00d4ff;">Why It Matters</h5>
+                            <h5 style="margin-top: 1.5rem; margin-bottom: 1rem; color: var(--accent-primary);">Why It Matters</h5>
                             <p>Medical terminology changes over time and varies across institutions. These tokenizer biases could affect NLP systems processing old patient records or documentation from different hospitals.</p>
 
                             <p>More broadly: shows current LLMs misrepresent temporal characteristics of their training data. The black-box auditing approach works without proprietary data access, which matters for AI fairness evaluation.</p>
@@ -168,8 +168,8 @@
                             <div>
                                 <strong>AI Auditing Methodology</strong>
                                 <span>Temporal auditing without training data access</span>
-        </div>
-    </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -234,7 +234,7 @@
                                         </a>
 
                                         <div class="collapse" id="opisDetails" style="margin-top: 1rem;">
-                                            <div style="padding: 1rem; background: rgba(255, 255, 255, 0.02); border-left: 2px solid #00d4ff; border-radius: 6px; font-size: 0.9rem;">
+                                            <div style="padding: 1rem; background: var(--bg-primary); border-left: 2px solid var(--accent-primary); border-radius: 2px;">
                                                 <p>Migrated fertility treatment prediction tool from Flask to Next.js. The system uses HFEA registry data from 100,000+ cycles to predict IVF success rates based on patient parameters like age, AMH levels, and treatment protocol.</p>
 
                                                 <p>Built the interface where clinicians input patient data and view predictions with confidence intervals. Learned about the challenge of communicating uncertainty to patients making treatment decisions - whether to show point estimates or confidence ranges affects how people interpret the predictions.</p>
@@ -265,7 +265,7 @@
                                         </a>
 
                                         <div class="collapse" id="chartDetails" style="margin-top: 1rem;">
-                                            <div style="padding: 1rem; background: rgba(255, 255, 255, 0.02); border-left: 2px solid #00d4ff; border-radius: 6px; font-size: 0.9rem;">
+                                            <div style="padding: 1rem; background: var(--bg-primary); border-left: 2px solid var(--accent-primary); border-radius: 2px;">
                                                 <p>Built automated messaging system for clinical trial participants. Python scheduler sends appointment reminders and protocol-specific messages. PostgreSQL database with encryption meets NHS Scotland and MHRA requirements.</p>
 
                                                 <p>Trial coordinators explained how randomization and blinding work, why intention-to-treat analysis matters, and what needs documenting for serious adverse events. Reduced their manual workload by 40%.</p>
@@ -296,7 +296,7 @@
                                         </a>
 
                                         <div class="collapse" id="flowerDetails" style="margin-top: 1rem;">
-                                            <div style="padding: 1rem; background: rgba(255, 255, 255, 0.02); border-left: 2px solid #00d4ff; border-radius: 6px; font-size: 0.9rem;">
+                                            <div style="padding: 1rem; background: var(--bg-primary); border-left: 2px solid var(--accent-primary); border-radius: 2px;">
                                                 <p>Used YOLOv8 with transfer learning to detect flower buds and growth stages on tomato plants. Started with a pre-trained model from COCO dataset and fine-tuned it on PlantVillage images.</p>
 
                                                 <p>The system automates growth monitoring for farmers - helps with timing interventions without manual inspection. Built with Python, Ultralytics YOLOv8, and Jupyter notebooks.</p>
@@ -349,14 +349,20 @@
                     </div>
 
                     <div class="education-item">
-                        <h5>Master of Computer Applications</h5>
-                        <p class="education-meta">Savitribai Phule Pune University • July 2021 - Sept 2023 • CGPA: 8.5/10.0</p>
+                        <div class="education-header">
+                            <h5>Master of Computer Applications</h5>
+                            <span class="badge-past">2021 – 2023 · CGPA 8.5</span>
+                        </div>
+                        <p class="education-meta">Savitribai Phule Pune University</p>
                         <p>Coursework: Java, Python, Cloud Computing, Deep Learning, DevOps, Big Data, Database Management, Software Project Management</p>
                     </div>
 
                     <div class="education-item">
-                        <h5>Bachelor of Computer Applications</h5>
-                        <p class="education-meta">Savitribai Phule Pune University • July 2018 - July 2021 • CGPA: 9.6/10.0</p>
+                        <div class="education-header">
+                            <h5>Bachelor of Computer Applications</h5>
+                            <span class="badge-past">2018 – 2021 · CGPA 9.6</span>
+                        </div>
+                        <p class="education-meta">Savitribai Phule Pune University</p>
                         <p>Coursework: Android Development, C/C++, IoT, Database Management, Computer Networks, Data Structures, Advanced Web Technologies</p>
                     </div>
                 </div>
@@ -479,8 +485,8 @@
                         <p>Help students adjust to university life by organizing social events and providing support. Build a strong community in residence halls through peer mentoring and conflict resolution.</p>
                         <div class="volunteer-skills">
                             <span>Leadership</span><span>Community Building</span><span>Crisis Management</span><span>Interpersonal Skills</span>
-        </div>
-    </div>
+                        </div>
+                    </div>
 
                     <div class="volunteer-item">
                         <div class="volunteer-header">
@@ -491,8 +497,8 @@
                         <p>Built data collection and analysis tools for program evaluation at educational NGO. Developed predictive models to identify students at risk of dropout for early intervention support.</p>
                         <div class="volunteer-skills">
                             <span>Data Analysis</span><span>Predictive Modeling</span><span>Program Evaluation</span><span>Education Tech</span>
-                </div>
-                </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

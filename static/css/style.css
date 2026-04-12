@@ -621,9 +621,7 @@ p {
 }
 
 .featured-card .card-header h3,
-.featured-card .research-highlight h4,
-.featured-card .research-meta span,
-.featured-card p {
+.featured-card .research-highlight h4 {
     color: var(--text-primary);
 }
 
@@ -678,7 +676,6 @@ p {
 
 .highlight-item.item-active {
     border-left-color: var(--accent-primary);
-}
 }
 
 .highlight-item i {
@@ -790,7 +787,8 @@ p {
 }
 
 .badge-current,
-.badge-distinction {
+.badge-distinction,
+.badge-past {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.75rem;
     padding: 0.25rem 0.75rem;
