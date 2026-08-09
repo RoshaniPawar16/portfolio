@@ -107,7 +107,7 @@
         <div class="dashboard-card featured-card" id="research">
             <div class="card-header">
                 <h3><i class="fas fa-microscope"></i> Research & Development Focus</h3>
-                <span class="card-status">In Progress</span>
+                <span class="card-status">Completed</span>
             </div>
             <div class="card-content">
                 <div class="research-highlight">
@@ -116,6 +116,7 @@
                         <span><i class="fas fa-university"></i> University of Aberdeen</span>
                         <span><i class="fas fa-calendar"></i> Jan - May 2025</span>
                     </div>
+                    <!-- TODO: Verify tokenizer count — portfolio says 10, CV says 6 -->
                     <p>Extended <a href="https://arxiv.org/abs/2407.16607" target="_blank" rel="noopener noreferrer">Hayase et al.'s (2024)</a> BPE/LP data mixture inference framework from language detection to temporal distribution inference, applying it to English text spanning 1850s–2020s. Tested 10 tokenizers (GPT-2, BERT, RoBERTa, and SentencePiece/WordPiece families) against four controlled temporal distributions. Found a consistent systematic bias across all tokenizer families: overestimation of pre-1940s content (avg error +0.14 to +0.21) and underestimation of post-1950s content (avg error −0.17 to −0.18). The method achieves log₁₀(MSE) of −1.78 to −2.24 compared to the −7.3 benchmark for language inference, insufficient for precise quantification but sufficient to characterise systematic temporal bias patterns without access to model training data.</p>
 
                     <div style="margin-top: 1rem;">
@@ -174,6 +175,38 @@
                     <div class="card-content">
                         <div class="projects-container">
                             <div class="project-item featured">
+                                <div class="project-content-wrapper">
+                                    <div class="project-text">
+                                        <div class="project-header">
+                                            <h5>CFTR Variant Pathogenicity Classification: AlphaMissense and LLM Evaluation</h5>
+                                            <span class="tech-tag research">Biomedical AI Research</span>
+                                            <span class="tech-tag professional">Manuscript in Preparation</span>
+                                        </div>
+                                        <p>Benchmarked AlphaMissense, Google DeepMind's protein language model, against 292 clinically labelled CFTR missense variants from the CFTR2 database (AUC: 0.946). Ran a 4-predictor comparison against CADD, PolyPhen, and SIFT: AlphaMissense outperformed all three on both ROC and precision-recall curves.</p>
+
+                                        <a class="btn btn-sm btn-outline" data-toggle="collapse" href="#cftrDetails" role="button" aria-expanded="false" style="margin-top: 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; padding: 0.4rem 0.8rem;">
+                                            <i class="fas fa-chevron-down"></i> Read More
+                                        </a>
+
+                                        <div class="collapse" id="cftrDetails" style="margin-top: 1rem;">
+                                            <div style="padding: 1rem; background: var(--bg-primary); border-left: 2px solid var(--accent-primary); border-radius: 2px;">
+                                                <p>Applied validated predictions to unclassified variants, identifying 705 likely pathogenic variants lacking any clinical classification and 7 high-priority candidates with population frequency support unresolved in ClinVar. Developing an LLM-based ACMG/AMP criterion reasoning framework via chain-of-thought prompting as a complementary evaluation approach. Manuscript in preparation with Dr Monika Gostic and Durjya Amonkar, University of Aberdeen. Target submission December 2026.</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="project-tech">
+                                            <span>Python</span><span>scikit-learn</span><span>Pandas</span><span>Bioinformatics</span><span>Clinical Genomics</span><span>LLM Evaluation</span>
+                                        </div>
+                                    </div>
+                                    <a href="https://github.com/RoshaniPawar16/alphamissense-cftr" target="_blank" rel="noopener" class="project-image-link" title="View project on GitHub">
+                                        <div class="project-image-placeholder">
+                                            <i class="fas fa-dna"></i>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="project-item">
                                 <div class="project-content-wrapper">
                                     <div class="project-text">
                                         <div class="project-header">
@@ -335,7 +368,7 @@
                             <span class="badge-distinction">Distinction</span>
                         </div>
                         <p class="education-meta">University of Aberdeen • Jan 2024 - May 2025</p>
-                        <p>Coursework: Machine Learning, Deep Learning, Natural Language Processing, Computer Vision, Research Methods<br>
+                        <p>Coursework: Machine Learning, Deep Learning, Natural Language Processing, Research Methods<br>
                         Dissertation: "Vocabulary Through Time: Identifying Methodological Patterns in Temporal Distribution Analysis"</p>
                     </div>
 
