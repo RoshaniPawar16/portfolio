@@ -74,7 +74,7 @@
                     </div>
                     <h2 class="hero-heading">Curious About How AI Actually Thinks</h2>
                     <p class="hero-description">
-                        MSc in AI (2025), researching temporal biases in language models. Now expanding into medical AI while bringing 3+ years building production systems in healthcare and enterprise environments. Looking to bridge research and engineering through AI product development or doctoral research in NLP/ML.
+                        MSc in AI (2025), researching temporal biases in language models. Now expanding into medical AI while bringing three years building production systems in healthcare and enterprise environments. Looking to bridge research and engineering through doctoral research in computational biology, clinical data and modelling.
                     </p>
                     <div class="availability-status">
                         <div class="status-dot"></div>
@@ -107,16 +107,67 @@
         <div class="dashboard-card featured-card" id="research">
             <div class="card-header">
                 <h3><i class="fas fa-microscope"></i> Research & Development Focus</h3>
-                <span class="card-status">Completed</span>
             </div>
             <div class="card-content">
+                <div class="research-highlight" style="margin-bottom: 3rem;">
+                    <h4>AlphaMissense and Splice Prediction for CFTR Missense Variants</h4>
+                    <div class="research-meta">
+                        <span><i class="fas fa-university"></i> University of Aberdeen</span>
+                        <span><i class="fas fa-calendar"></i> May 2026 – Present</span>
+                        <span><i class="fas fa-file-alt"></i> Manuscript in preparation</span>
+                    </div>
+                    <p>Most missense variants in CFTR, the gene mutated in cystic fibrosis, have no clinical classification. On 257 variants labelled CF-causing or non-CF-causing in the CFTR2 database, AlphaMissense separated the two classes better than PolyPhen-2, CADD and SIFT (AUC 0.955, 95% CI 0.914–0.987; PolyPhen-2 0.812, CADD 0.750, SIFT 0.671). Its scores work as a ranking, not as probabilities: 12 of the 13 labelled variants it called ambiguous were CF-causing. Protein-level predictors cannot detect a change that disrupts RNA splicing, so SpliceAI and AlphaGenome were applied to the 1,278 variants in AlphaMissense's ambiguous range. They agreed more often than chance, and 18 concordant candidates were flagged for laboratory testing.</p>
+
+                    <div style="margin-top: 1rem;">
+                        <a class="btn btn-outline" data-toggle="collapse" href="#cftrResearchDetails" role="button" aria-expanded="false" aria-controls="cftrResearchDetails" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-chevron-down"></i> Read More
+                        </a>
+                    </div>
+
+                    <div class="collapse" id="cftrResearchDetails" style="margin-top: 1.5rem;">
+                        <div style="padding: 1.5rem; background: var(--bg-primary); border-left: 3px solid var(--accent-primary); border-radius: 2px;">
+                            <p>Most of the 18 lie in the second membrane-spanning domain. Four sit at exon edges, at bases or codons where published minigene assays found splicing defects, and one, G970V, has itself been shown to alter splicing. The work is computational: no laboratory work was done, and no claim is made that any of the 18 causes cystic fibrosis. With Durjya Amonkar and Dr Monika Gostic, University of Aberdeen.</p>
+                        </div>
+                    </div>
+
+                    <div class="research-highlights">
+                        <div class="highlight-item">
+                            <i class="fas fa-dna"></i>
+                            <div>
+                                <strong>Predictor Benchmark</strong>
+                                <span>AlphaMissense against PolyPhen-2, CADD and SIFT on 257 CFTR2-labelled variants</span>
+                            </div>
+                        </div>
+                        <div class="highlight-item">
+                            <i class="fas fa-ranking-star"></i>
+                            <div>
+                                <strong>Score Interpretation</strong>
+                                <span>Scores read as a ranking, not as probabilities</span>
+                            </div>
+                        </div>
+                        <div class="highlight-item">
+                            <i class="fas fa-scissors"></i>
+                            <div>
+                                <strong>Splice Prediction</strong>
+                                <span>SpliceAI and AlphaGenome on 1,278 ambiguous variants</span>
+                            </div>
+                        </div>
+                        <div class="highlight-item">
+                            <i class="fas fa-list-check"></i>
+                            <div>
+                                <strong>Candidate List</strong>
+                                <span>18 concordant variants for minigene testing</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="research-highlight">
                     <h4>Vocabulary Through Time: Identifying Methodological Patterns in Temporal Distribution Analysis</h4>
                     <div class="research-meta">
                         <span><i class="fas fa-university"></i> University of Aberdeen</span>
                         <span><i class="fas fa-calendar"></i> Jan - May 2025</span>
                     </div>
-                    <!-- TODO: Verify tokenizer count — portfolio says 10, CV says 6 -->
                     <p>Extended <a href="https://arxiv.org/abs/2407.16607" target="_blank" rel="noopener noreferrer">Hayase et al.'s (2024)</a> BPE/LP data mixture inference framework from language detection to temporal distribution inference, applying it to English text spanning 1850s–2020s. Tested 10 tokenizers (GPT-2, BERT, RoBERTa, and SentencePiece/WordPiece families) against four controlled temporal distributions. Found a consistent systematic bias across all tokenizer families: overestimation of pre-1940s content (avg error +0.14 to +0.21) and underestimation of post-1950s content (avg error −0.17 to −0.18). The method achieves log₁₀(MSE) of −1.78 to −2.24 compared to the −7.3 benchmark for language inference, insufficient for precise quantification but sufficient to characterise systematic temporal bias patterns without access to model training data.</p>
 
                     <div style="margin-top: 1rem;">
@@ -178,11 +229,11 @@
                                 <div class="project-content-wrapper">
                                     <div class="project-text">
                                         <div class="project-header">
-                                            <h5>CFTR Variant Pathogenicity Classification: AlphaMissense and LLM Evaluation</h5>
+                                            <h5>CFTR Variant Pathogenicity Classification: AlphaMissense</h5>
                                             <span class="tech-tag research">Biomedical AI Research</span>
                                             <span class="tech-tag professional">Manuscript in Preparation</span>
                                         </div>
-                                        <p>Benchmarked AlphaMissense, Google DeepMind's protein language model, against 292 clinically labelled CFTR missense variants from the CFTR2 database (AUC: 0.946). Ran a 4-predictor comparison against CADD, PolyPhen, and SIFT: AlphaMissense outperformed all three on both ROC and precision-recall curves.</p>
+                                        <p>Benchmarked AlphaMissense, Google DeepMind's protein language model, against 257 clinically labelled CFTR missense variants from the CFTR2 database (AUC 0.955). Ran a 4-predictor comparison against CADD, PolyPhen-2, and SIFT: AlphaMissense outperformed all three on both ROC and precision-recall curves.</p>
 
                                         <a class="btn btn-sm btn-outline" data-toggle="collapse" href="#cftrDetails" role="button" aria-expanded="false" style="margin-top: 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; padding: 0.4rem 0.8rem;">
                                             <i class="fas fa-chevron-down"></i> Read More
@@ -190,12 +241,12 @@
 
                                         <div class="collapse" id="cftrDetails" style="margin-top: 1rem;">
                                             <div style="padding: 1rem; background: var(--bg-primary); border-left: 2px solid var(--accent-primary); border-radius: 2px;">
-                                                <p>Applied validated predictions to unclassified variants, identifying 705 likely pathogenic variants lacking any clinical classification and 7 high-priority candidates with population frequency support unresolved in ClinVar. Developing an LLM-based ACMG/AMP criterion reasoning framework via chain-of-thought prompting as a complementary evaluation approach. Manuscript in preparation with Dr Monika Gostic and Durjya Amonkar, University of Aberdeen. Target submission December 2026.</p>
+                                                <p>SpliceAI and AlphaGenome applied to the 1,278 variants in AlphaMissense's ambiguous range; 18 concordant candidates flagged for laboratory testing. Manuscript in preparation with Dr Monika Gostic and Durjya Amonkar, University of Aberdeen.</p>
                                             </div>
                                         </div>
 
                                         <div class="project-tech">
-                                            <span>Python</span><span>scikit-learn</span><span>Pandas</span><span>Bioinformatics</span><span>Clinical Genomics</span><span>LLM Evaluation</span>
+                                            <span>Python</span><span>scikit-learn</span><span>Pandas</span><span>Bioinformatics</span><span>Clinical Genomics</span>
                                         </div>
                                     </div>
                                     <a href="https://github.com/RoshaniPawar16/alphamissense-cftr" target="_blank" rel="noopener" class="project-image-link" title="View project on GitHub">
@@ -223,24 +274,6 @@
                                             <i class="fas fa-clock"></i>
                                         </div>
                                     </a>
-                                </div>
-                            </div>
-
-                            <div class="project-item">
-                                <div class="project-content-wrapper">
-                                    <div class="project-text">
-                                        <div class="project-header">
-                                            <h5>Medical Imaging Analysis (AI for Medicine)</h5>
-                                            <span class="tech-tag research">Medical AI</span>
-                                        </div>
-                                        <p>Learning chest X-ray classification and dermatology image analysis using TensorFlow and PyTorch. Working through class imbalance and model interpretability challenges in clinical contexts.</p>
-                                        <div class="project-tech">
-                                            <span>TensorFlow</span><span>PyTorch</span><span>Medical Imaging</span><span>Class Imbalance</span>
-                                        </div>
-                                    </div>
-                                    <div class="project-image-placeholder">
-                                        <i class="fas fa-x-ray"></i>
-                                    </div>
                                 </div>
                             </div>
 
@@ -282,7 +315,7 @@
                                             <h5>Clinical Trials Messaging System</h5>
                                             <span class="tech-tag professional">Healthcare IT</span>
                                         </div>
-                                        <p>Built automated messaging system for RCT participant communications at CHaRT. Developed Python scheduling system integrated with trial databases. PostgreSQL database with encryption meeting NHS Scotland governance requirements.</p>
+                                        <p>Built automated messaging system for RCT participant communications at CHaRT, integrated with trial databases. C#.NET and SQL Server, with encryption meeting NHS Scotland governance requirements.</p>
 
                                         <a class="btn btn-sm btn-outline" data-toggle="collapse" href="#chartDetails" role="button" aria-expanded="false" style="margin-top: 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; padding: 0.4rem 0.8rem;">
                                             <i class="fas fa-chevron-down"></i> Read More
@@ -290,14 +323,14 @@
 
                                         <div class="collapse" id="chartDetails" style="margin-top: 1rem;">
                                             <div style="padding: 1rem; background: var(--bg-primary); border-left: 2px solid var(--accent-primary); border-radius: 2px;">
-                                                <p>Built automated messaging system for clinical trial participants. Python scheduler sends appointment reminders and protocol-specific messages. PostgreSQL database with encryption meets NHS Scotland and MHRA requirements.</p>
+                                                <p>Built automated messaging system for clinical trial participants, sending appointment reminders and protocol-specific messages. C#.NET and SQL Server, with encryption meeting NHS Scotland and MHRA requirements.</p>
 
-                                                <p>Trial coordinators explained how randomization and blinding work, why intention-to-treat analysis matters, and what needs documenting for serious adverse events. Reduced their manual workload by 40%.</p>
+                                                <p>Trial coordinators explained how randomization and blinding work, why intention-to-treat analysis matters, and what needs documenting for serious adverse events.</p>
                                             </div>
                                         </div>
 
                                         <div class="project-tech">
-                                            <span>Python</span><span>PostgreSQL</span><span>NHS Compliance</span><span>GCP Standards</span>
+                                            <span>C#.NET</span><span>SQL Server</span><span>NHS Compliance</span><span>GCP Standards</span>
                                         </div>
                                     </div>
                                     <div class="project-image-placeholder">
@@ -310,30 +343,77 @@
                                 <div class="project-content-wrapper">
                                     <div class="project-text">
                                         <div class="project-header">
-                                            <h5>Flower Detection AI</h5>
-                                            <span class="tech-tag research">Research</span>
+                                            <h5>Liver Lesion Classification from Multi-Phase MRI</h5>
+                                            <span class="tech-tag research">Medical Imaging</span>
                                         </div>
-                                        <p>Created a computer vision system to automatically detect different stages of flower growth. This was part of exploring how AI could help in agriculture and precision farming.</p>
-
-                                        <a class="btn btn-sm btn-outline" data-toggle="collapse" href="#flowerDetails" role="button" aria-expanded="false" style="margin-top: 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; padding: 0.4rem 0.8rem;">
-                                            <i class="fas fa-chevron-down"></i> Read More
-                                        </a>
-
-                                        <div class="collapse" id="flowerDetails" style="margin-top: 1rem;">
-                                            <div style="padding: 1rem; background: var(--bg-primary); border-left: 2px solid var(--accent-primary); border-radius: 2px;">
-                                                <p>Used YOLOv8 with transfer learning to detect flower buds and growth stages on tomato plants. Started with a pre-trained model from COCO dataset and fine-tuned it on PlantVillage images.</p>
-
-                                                <p>The system automates growth monitoring for farmers - helps with timing interventions without manual inspection. Built with Python, Ultralytics YOLOv8, and Jupyter notebooks.</p>
-                                            </div>
-                                        </div>
-
+                                        <p>Proof of concept classifying liver lesions as benign or malignant from multi-phase MRI (498 patients) with a 3D CNN; the four dynamic contrast phases matched the full eight-phase model at AUROC 0.838.</p>
                                         <div class="project-tech">
-                                            <span>Python</span><span>YOLOv8</span><span>Transfer Learning</span><span>Precision Agriculture</span>
+                                            <span>3D CNN</span><span>MRI</span><span>Medical Imaging</span><span>Phase Ablation</span>
                                         </div>
                                     </div>
-                                    <a href="https://github.com/RoshaniPawar16/Automated-Detection-of-Flower-Buds-and-Growth-Stages-Using-Deep-Learning-for-Precision-Agriculture" target="_blank" rel="noopener" class="project-image-link" title="View project on GitHub">
+                                    <a href="https://github.com/RoshaniPawar16/liver-lesion-mmri-poc" target="_blank" rel="noopener" class="project-image-link" title="View project on GitHub">
                                         <div class="project-image-placeholder">
-                                            <i class="fas fa-seedling"></i>
+                                            <i class="fas fa-x-ray"></i>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="project-item">
+                                <div class="project-content-wrapper">
+                                    <div class="project-text">
+                                        <div class="project-header">
+                                            <h5>Next-Diagnosis Prediction on Health Trajectories</h5>
+                                            <span class="tech-tag research">Health Records</span>
+                                        </div>
+                                        <p>Transformer written from scratch in PyTorch that predicts a patient's next recorded diagnosis on a synthetic cohort in the Delphi-2M data format, compared with count-based baselines.</p>
+                                        <div class="project-tech">
+                                            <span>PyTorch</span><span>NumPy</span><span>Transformer</span><span>Health Trajectories</span>
+                                        </div>
+                                    </div>
+                                    <a href="https://github.com/RoshaniPawar16/health-trajectories-task" target="_blank" rel="noopener" class="project-image-link" title="View project on GitHub">
+                                        <div class="project-image-placeholder">
+                                            <i class="fas fa-notes-medical"></i>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="project-item">
+                                <div class="project-content-wrapper">
+                                    <div class="project-text">
+                                        <div class="project-header">
+                                            <h5>ECG Classification on PTB-XL</h5>
+                                            <span class="tech-tag research">Biosignals</span>
+                                        </div>
+                                        <p>1D ResNet trained from scratch to classify 12-lead ECGs from PTB-XL into five diagnostic superclasses; 0.9081 macro AUC on the held-out test fold.</p>
+                                        <div class="project-tech">
+                                            <span>PyTorch</span><span>wfdb</span><span>scikit-learn</span><span>ECG</span>
+                                        </div>
+                                    </div>
+                                    <a href="https://github.com/RoshaniPawar16/ecg-ptbxl-classification" target="_blank" rel="noopener" class="project-image-link" title="View project on GitHub">
+                                        <div class="project-image-placeholder">
+                                            <i class="fas fa-wave-square"></i>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="project-item">
+                                <div class="project-content-wrapper">
+                                    <div class="project-text">
+                                        <div class="project-header">
+                                            <h5>Drone Detection and Tracking</h5>
+                                            <span class="tech-tag research">Computer Vision</span>
+                                        </div>
+                                        <p>Two-day proof of concept detecting and tracking objects in aerial video with YOLOv8 and ByteTrack, fine-tuned on 1,000 VisDrone images, with a training failure documented in the README rather than removed.</p>
+                                        <div class="project-tech">
+                                            <span>Python</span><span>YOLOv8</span><span>ByteTrack</span><span>Computer Vision</span>
+                                        </div>
+                                    </div>
+                                    <a href="https://github.com/RoshaniPawar16/drone-detection-tracking-poc" target="_blank" rel="noopener" class="project-image-link" title="View project on GitHub">
+                                        <div class="project-image-placeholder">
+                                            <i class="fas fa-crosshairs"></i>
                                         </div>
                                     </a>
                                 </div>
@@ -367,7 +447,7 @@
                             <h5>MSc Artificial Intelligence</h5>
                             <span class="badge-distinction">Distinction</span>
                         </div>
-                        <p class="education-meta">University of Aberdeen • Jan 2024 - May 2025</p>
+                        <p class="education-meta">University of Aberdeen • Jan 2024 - Jul 2025</p>
                         <p>Coursework: Machine Learning, Deep Learning, Natural Language Processing, Research Methods<br>
                         Dissertation: "Vocabulary Through Time: Identifying Methodological Patterns in Temporal Distribution Analysis"</p>
                     </div>
@@ -413,6 +493,14 @@
 
                     <div class="experience-item">
                         <div class="experience-header">
+                            <h5>Research Collaborator</h5>
+                            <span class="badge-current">May 2026 – Present</span>
+                        </div>
+                        <p class="experience-meta">CFTR variant study, University of Aberdeen</p>
+                    </div>
+
+                    <div class="experience-item">
+                        <div class="experience-header">
                             <h5>Software Engineer (Medical Research)</h5>
                             <span class="badge-past">May – July 2025</span>
                         </div>
@@ -426,7 +514,7 @@
                             <span class="badge-past">Jun – Aug 2024</span>
                         </div>
                         <p class="experience-meta">CHaRT, University of Aberdeen</p>
-                        <p>Built automated messaging system for RCT participant communications in clinical trials research unit. Developed Python scheduling system integrated with trial databases. PostgreSQL database with encryption meeting NHS Scotland governance requirements.</p>
+                        <p>Built automated messaging system for RCT participant communications in clinical trials research unit, integrated with trial databases. C#.NET and SQL Server, with encryption meeting NHS Scotland governance requirements.</p>
                     </div>
 
                     <div class="experience-item">
@@ -560,9 +648,6 @@
                             </a>
                             <a href="https://github.com/RoshaniPawar16" target="_blank" rel="noopener" class="social-link">
                                 <i class="fab fa-github"></i>
-                            </a>
-                            <a href="https://x.com/cosmic_stella_" target="_blank" rel="noopener" class="social-link">
-                                <i class="fab fa-x-twitter"></i>
                             </a>
                         </div>
                     </div>
