@@ -7,6 +7,8 @@
  * - Runs only from 1 Dec to 15 Jan.
  * - Tiny flakes fall across the page; they drift around the cursor while the
  *   mouse moves. A resting cursor has no effect. Touch devices: falling snow only.
+ * - Flakes settle on the top edges of cards, buttons and images (SETTLE_ON)
+ *   and slowly build up small rounded snow caps.
  * - Never blocks clicks (pointer-events: none).
  * - Off for visitors with "reduce motion" on. Pauses while the tab is hidden.
  */
@@ -19,6 +21,15 @@
     var DRAG = 0.035;            // how much flakes follow the cursor's direction
     var PART = 0.05;             // slight parting away from the cursor
     var MAX_PUSH = 2.2;          // max speed a flake can gain from the cursor
+
+    // Elements snow settles on (their top edge). Edit this list to change where.
+    var SETTLE_ON = '.dashboard-card, .btn, .hero-dashboard img, .tech-tag, .project-image-placeholder';
+    // Sticky/fixed bar at the top: settled snow is hidden underneath it.
+    var STICKY_HEADER = '.dashboard-header';
+    var MIN_SETTLE_WIDTH = 40;   // ignore elements narrower than this (px)
+    var COL = 3;                 // width of one snow column (px)
+    var MAX_CAP = 6;             // max snow height on an edge (px)
+    var EDGE_TAPER = 14;         // caps round off over this distance at each end (px)
 
     // ---------- season ----------
     function isSnowSeason(d) {
@@ -95,6 +106,150 @@
         }
     }
 
+    // ---------- settled snow ----------
+    // Each target keeps its position in page coordinates (so it scrolls with the
+    // page) and an array of snow heights, one per COL-wide column.
+    var targets = [];
+    var headerEl = null;
+    var clipTop = 0;             // settled snow above this line (viewport) is hidden
+    var lastScrollY = 0;
+    var refreshTimer = 0;
+
+    function capLimit(t, i) {
+        var x = i * COL + COL / 2;
+        var edge = Math.min(x, t.width - x);
+        return MAX_CAP * Math.max(0, Math.min(1, edge / EDGE_TAPER));
+    }
+
+    function isFixed(el) {
+        for (var n = el; n && n !== document.body; n = n.parentElement) {
+            var p = getComputedStyle(n).position;
+            if (p === 'fixed' || p === 'sticky') return true;
+        }
+        return false;
+    }
+
+    // Re-read element positions (after load, resize, collapses opening, etc.).
+    function refreshTargets() {
+        var els = document.querySelectorAll(SETTLE_ON);
+        var next = [];
+        var sy = window.scrollY;
+        for (var i = 0; i < els.length; i++) {
+            var el = els[i];
+            var r = el.getBoundingClientRect();
+            if (r.width < MIN_SETTLE_WIDTH || r.height <= 0 || isFixed(el)) continue;
+            var cols = Math.max(1, Math.floor(r.width / COL));
+            var old = null;
+            for (var j = 0; j < targets.length; j++) {
+                if (targets[j].el === el) { old = targets[j]; break; }
+            }
+            var t = { el: el, left: r.left, top: r.top + sy, width: r.width, h: null, any: false };
+            if (old && old.h.length === cols) {
+                t.h = old.h;           // same size: keep its snow
+                t.any = old.any;
+            } else {
+                t.h = new Float32Array(cols);
+                if (old && old.any) {  // resized: stretch the old snow to fit
+                    for (var c = 0; c < cols; c++) {
+                        t.h[c] = Math.min(old.h[Math.floor(c * old.h.length / cols)], capLimit(t, c));
+                    }
+                    t.any = true;
+                }
+            }
+            next.push(t);
+        }
+        targets = next;
+        updateClip();
+    }
+
+    function updateClip() {
+        clipTop = 0;
+        if (headerEl) {
+            var hr = headerEl.getBoundingClientRect();
+            if (hr.bottom > 0) clipTop = hr.bottom;
+        }
+    }
+
+    function deposit(t, c, amount) {
+        // Spread the flake over a few neighbouring columns for a soft shape.
+        for (var k = -5; k <= 5; k++) {
+            var i = c + k;
+            if (i < 0 || i >= t.h.length) continue;
+            var w = Math.exp(-(k * k) / 8);
+            t.h[i] = Math.min(t.h[i] + amount * w, capLimit(t, i));
+        }
+        t.any = true;
+    }
+
+    // Returns true if the flake landed (it is then recycled at the top).
+    function trySettle(f, prevY, sy, scrollDelta, w, h) {
+        if (f.y <= prevY || Math.abs(scrollDelta) > 8) return false;
+        for (var i = 0; i < targets.length; i++) {
+            var t = targets[i];
+            var left = t.left - window.scrollX;
+            if (f.x < left || f.x >= left + t.width) continue;
+            var c = Math.floor((f.x - left) / COL);
+            if (c < 0 || c >= t.h.length) continue;
+            var surfNow = t.top - sy - t.h[c];
+            var surfPrev = surfNow + scrollDelta;
+            if (surfNow <= clipTop || surfNow > h) continue;
+            if (prevY <= surfPrev && f.y >= surfNow) {
+                deposit(t, c, f.r * 0.6);
+                var n = makeFlake(w, h, true);
+                f.x = n.x; f.y = n.y; f.vx = 0; f.vy = 0;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function drawSettled(sy, dark) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, clipTop, w, h - clipTop);
+        ctx.clip();
+        // Light mode: pale blue-white so the snow reads against the white page.
+        ctx.fillStyle = dark ? 'rgba(255,255,255,0.95)' : '#eaf2fc';
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.5)' : 'rgba(0,102,204,0.3)';
+        ctx.lineWidth = 1;
+        for (var i = 0; i < targets.length; i++) {
+            var t = targets[i];
+            if (!t.any) continue;
+            var top = t.top - sy;
+            if (top < clipTop - MAX_CAP || top > h + MAX_CAP) continue;
+            var left = t.left - window.scrollX;
+            // Smooth curve through the column heights (midpoint quadratics).
+            ctx.beginPath();
+            ctx.moveTo(left, top);
+            var px = left, py = top;
+            for (var c = 0; c < t.h.length; c++) {
+                var cx = left + c * COL + COL / 2, cy = top - t.h[c];
+                ctx.quadraticCurveTo(px, py, (px + cx) / 2, (py + cy) / 2);
+                px = cx; py = cy;
+            }
+            ctx.quadraticCurveTo(px, py, left + t.width, top);
+            ctx.fill(); // fill closes the shape along the element's edge
+
+            // Outline only where there is snow, so bare edges stay untouched.
+            ctx.beginPath();
+            var drawing = false, lx = 0, ly = 0;
+            for (var s = 0; s < t.h.length; s++) {
+                var x = left + s * COL + COL / 2, y = top - t.h[s];
+                if (t.h[s] > 0.5) {
+                    if (drawing) ctx.quadraticCurveTo(lx, ly, (lx + x) / 2, (ly + y) / 2);
+                    else { ctx.moveTo(x, y); drawing = true; }
+                    lx = x; ly = y;
+                } else {
+                    if (drawing) ctx.lineTo(lx, ly);
+                    drawing = false;
+                }
+            }
+            if (drawing) ctx.lineTo(lx, ly);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
     // ---------- canvas & loop ----------
     var canvas = null, ctx = null;
     var w = 0, h = 0, flakes = [];
@@ -130,9 +285,18 @@
         moveX = 0;
         moveY = 0;
 
+        var sy = window.scrollY;
+        var scrollDelta = sy - lastScrollY;
+        lastScrollY = sy;
+        if (scrollDelta !== 0) updateClip();
+
+        drawSettled(sy, dark);
+
         for (var i = 0; i < flakes.length; i++) {
             var f = flakes[i];
+            var prevY = f.y;
             stepFlake(f, step, now, w, h, pointer);
+            if (trySettle(f, prevY, sy, scrollDelta, w, h)) continue;
             ctx.beginPath();
             ctx.fillStyle = 'rgba(' + rgb + ',' + (f.alpha * alphaScale) + ')';
             ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
@@ -175,9 +339,14 @@
             'pointer-events:none;z-index:999;';
         document.body.appendChild(canvas);
         ctx = canvas.getContext('2d');
+        headerEl = document.querySelector(STICKY_HEADER);
+        lastScrollY = window.scrollY;
         resize();
+        refreshTargets();
+        refreshTimer = setInterval(refreshTargets, 1000); // catch layout changes
         startLoop();
         window.addEventListener('resize', resize);
+        window.addEventListener('resize', refreshTargets);
         window.addEventListener('pointermove', onPointerMove, { passive: true });
         document.documentElement.addEventListener('pointerleave', onPointerLeave);
         document.addEventListener('visibilitychange', onVisibility);
@@ -187,7 +356,11 @@
         if (!running) return;
         running = false;
         stopLoop();
+        clearInterval(refreshTimer);
+        refreshTimer = 0;
+        targets = [];
         window.removeEventListener('resize', resize);
+        window.removeEventListener('resize', refreshTargets);
         window.removeEventListener('pointermove', onPointerMove);
         document.documentElement.removeEventListener('pointerleave', onPointerLeave);
         document.removeEventListener('visibilitychange', onVisibility);
