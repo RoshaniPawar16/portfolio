@@ -9,6 +9,8 @@
  *   mouse moves. A resting cursor has no effect. Touch devices: falling snow only.
  * - Flakes settle on the top edges of cards, buttons and images (SETTLE_ON)
  *   and slowly build up small rounded snow caps.
+ * - Brushing a cap with the moving cursor clears it: the snow is thrown in
+ *   the direction you moved, slows in the air, falls, and can land again.
  * - Never blocks clicks (pointer-events: none).
  * - Off for visitors with "reduce motion" on. Pauses while the tab is hidden.
  */
@@ -30,6 +32,13 @@
     var COL = 3;                 // width of one snow column (px)
     var MAX_CAP = 6;             // max snow height on an edge (px)
     var EDGE_TAPER = 14;         // caps round off over this distance at each end (px)
+
+    // Brushing settled snow with the moving cursor knocks it loose.
+    var CLEAR_RADIUS = 34;       // how close the cursor must pass to a cap (px)
+    var GRAVITY = 0.06;          // loose snow's pull downward (px/frame²)
+    var AIR_X = 0.96;            // horizontal air drag per frame
+    var AIR_Y = 0.95;            // vertical air drag per frame (sets fall speed)
+    var MAX_LOOSE = 400;         // cap on knocked-loose particles at once
 
     // ---------- season ----------
     function isSnowSeason(d) {
@@ -67,25 +76,7 @@
     }
 
     function stepFlake(f, step, time, w, h, p) {
-        if (p) {
-            var speed = Math.hypot(p.vx, p.vy);
-            var dx = f.x - p.x, dy = f.y - p.y;
-            var dist = Math.hypot(dx, dy);
-            if (speed > MIN_POINTER_SPEED && dist < RADIUS && dist > 0.001) {
-                var falloff = 1 - dist / RADIUS;
-                var k = falloff * falloff * step;
-                f.vx += p.vx * DRAG * k;
-                f.vy += p.vy * DRAG * k;
-                var part = Math.min(speed, 12) * PART * k;
-                f.vx += (dx / dist) * part;
-                f.vy += (dy / dist) * part;
-                var pushed = Math.hypot(f.vx, f.vy);
-                if (pushed > MAX_PUSH) {
-                    f.vx *= MAX_PUSH / pushed;
-                    f.vy *= MAX_PUSH / pushed;
-                }
-            }
-        }
+        pushByPointer(f, step, p);
 
         var damp = Math.pow(0.92, step); // drift back to a normal fall
         f.vx *= damp;
@@ -103,6 +94,30 @@
             f.x = n.x; f.y = n.y; f.vx = 0; f.vy = 0;
         } else if (f.y < -50) {
             f.y = -50;
+        }
+    }
+
+    // The moving cursor drags nearby snow along with it and parts it slightly.
+    function pushByPointer(f, step, p, maxSpeed) {
+        var cap = maxSpeed || MAX_PUSH;
+        if (p) {
+            var speed = Math.hypot(p.vx, p.vy);
+            var dx = f.x - p.x, dy = f.y - p.y;
+            var dist = Math.hypot(dx, dy);
+            if (speed > MIN_POINTER_SPEED && dist < RADIUS && dist > 0.001) {
+                var falloff = 1 - dist / RADIUS;
+                var k = falloff * falloff * step;
+                f.vx += p.vx * DRAG * k;
+                f.vy += p.vy * DRAG * k;
+                var part = Math.min(speed, 12) * PART * k;
+                f.vx += (dx / dist) * part;
+                f.vy += (dy / dist) * part;
+                var pushed = Math.hypot(f.vx, f.vy);
+                if (pushed > cap) {
+                    f.vx *= cap / pushed;
+                    f.vy *= cap / pushed;
+                }
+            }
         }
     }
 
@@ -181,11 +196,12 @@
         t.any = true;
     }
 
-    // Returns true if the flake landed (it is then recycled at the top).
-    function trySettle(f, prevY, sy, scrollDelta, w, h) {
+    // Returns true if the particle landed on a cap (its snow is added there).
+    function landOn(f, prevY, sy, scrollDelta, h) {
         if (f.y <= prevY || Math.abs(scrollDelta) > 8) return false;
         for (var i = 0; i < targets.length; i++) {
             var t = targets[i];
+            if (t === f.src) continue; // knocked-off snow doesn't fall back on its own cap
             var left = t.left - window.scrollX;
             if (f.x < left || f.x >= left + t.width) continue;
             var c = Math.floor((f.x - left) / COL);
@@ -195,12 +211,76 @@
             if (surfNow <= clipTop || surfNow > h) continue;
             if (prevY <= surfPrev && f.y >= surfNow) {
                 deposit(t, c, f.r * 0.6);
-                var n = makeFlake(w, h, true);
-                f.x = n.x; f.y = n.y; f.vx = 0; f.vy = 0;
                 return true;
             }
         }
         return false;
+    }
+
+    // ---------- knocking settled snow loose ----------
+    var loose = [];
+
+    // Where the moving cursor brushes a cap, remove that snow and throw it
+    // in the cursor's direction with a small upward puff.
+    function clearByCursor(sy) {
+        if (!pointer) return;
+        var p = pointer;
+        var speed = Math.hypot(p.vx, p.vy);
+        if (speed < MIN_POINTER_SPEED) return;
+        var strength = Math.min(1, speed / 6);
+
+        for (var i = 0; i < targets.length; i++) {
+            var t = targets[i];
+            if (!t.any) continue;
+            var top = t.top - sy;
+            if (top <= clipTop || Math.abs(p.y - top) > CLEAR_RADIUS + MAX_CAP) continue;
+            var left = t.left - window.scrollX;
+            var c0 = Math.max(0, Math.floor((p.x - CLEAR_RADIUS - left) / COL));
+            var c1 = Math.min(t.h.length - 1, Math.ceil((p.x + CLEAR_RADIUS - left) / COL));
+            for (var c = c0; c <= c1; c++) {
+                if (t.h[c] < 0.05) continue;
+                var x = left + c * COL + COL / 2;
+                var y = top - t.h[c] / 2;
+                var dist = Math.hypot(x - p.x, y - p.y);
+                if (dist >= CLEAR_RADIUS) continue;
+                var take = t.h[c] * Math.min(1, (1 - dist / CLEAR_RADIUS) * 1.6 * strength);
+                t.h[c] -= take;
+                t.acc = (t.acc || 0) + take;
+                // Roughly one loose particle per 1.5px of snow removed.
+                while (t.acc >= 1.5) {
+                    t.acc -= 1.5;
+                    if (loose.length >= MAX_LOOSE) continue;
+                    var kick = 0.5 + Math.random() * 0.45;
+                    var q = {
+                        x: x + (Math.random() - 0.5) * COL,
+                        y: top - t.h[c] - Math.random() * 2,
+                        r: 0.5 + Math.random() * 0.7,
+                        vx: p.vx * kick + (Math.random() - 0.5) * 0.9,
+                        vy: p.vy * kick * 0.5 - (0.5 + Math.random() * 1.2),
+                        phase: Math.random() * Math.PI * 2,
+                        alpha: 0.5 + Math.random() * 0.45,
+                        age: 0,
+                        src: t
+                    };
+                    var sp = Math.hypot(q.vx, q.vy);
+                    if (sp > 5) { q.vx *= 5 / sp; q.vy *= 5 / sp; }
+                    loose.push(q);
+                }
+            }
+        }
+    }
+
+    // Loose snow: thrown, slowed by air, pulled down by gravity, then drifts
+    // and sways like a normal flake. It can land on caps below.
+    function stepLoose(q, step, time, p) {
+        pushByPointer(q, step, p, 5);
+        q.vy += GRAVITY * step;
+        q.vx *= Math.pow(AIR_X, step);
+        q.vy *= Math.pow(AIR_Y, step);
+        q.age += step;
+        var sway = Math.sin(time / 1400 + q.phase) * 0.25 * Math.min(1, q.age / 60);
+        q.x += (q.vx + sway) * step;
+        q.y += q.vy * step;
     }
 
     function drawSettled(sy, dark) {
@@ -290,16 +370,38 @@
         lastScrollY = sy;
         if (scrollDelta !== 0) updateClip();
 
+        clearByCursor(sy);
         drawSettled(sy, dark);
 
         for (var i = 0; i < flakes.length; i++) {
             var f = flakes[i];
             var prevY = f.y;
             stepFlake(f, step, now, w, h, pointer);
-            if (trySettle(f, prevY, sy, scrollDelta, w, h)) continue;
+            if (landOn(f, prevY, sy, scrollDelta, h)) {
+                var n = makeFlake(w, h, true); // recycle at the top
+                f.x = n.x; f.y = n.y; f.vx = 0; f.vy = 0;
+                continue;
+            }
             ctx.beginPath();
             ctx.fillStyle = 'rgba(' + rgb + ',' + (f.alpha * alphaScale) + ')';
             ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Loose snow knocked off caps. Removed when it lands or leaves the screen.
+        for (var j = loose.length - 1; j >= 0; j--) {
+            var q = loose[j];
+            var qPrevY = q.y;
+            stepLoose(q, step, now, pointer);
+            if (landOn(q, qPrevY, sy, scrollDelta, h) ||
+                q.y > h + 10 || q.x < -20 || q.x > w + 20) {
+                loose[j] = loose[loose.length - 1];
+                loose.pop();
+                continue;
+            }
+            ctx.beginPath();
+            ctx.fillStyle = 'rgba(' + rgb + ',' + (q.alpha * alphaScale) + ')';
+            ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2);
             ctx.fill();
         }
         frame = requestAnimationFrame(draw);
@@ -359,6 +461,7 @@
         clearInterval(refreshTimer);
         refreshTimer = 0;
         targets = [];
+        loose = [];
         window.removeEventListener('resize', resize);
         window.removeEventListener('resize', refreshTargets);
         window.removeEventListener('pointermove', onPointerMove);
