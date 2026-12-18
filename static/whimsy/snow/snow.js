@@ -1,43 +1,36 @@
 /*
- * Winter snowfall (inspired by LeetCode's winter theme).
+ * Winter snow (inspired by LeetCode's winter theme).
  *
- * - One fixed, full-screen canvas with pointer-events: none (never blocks clicks).
- * - Runs only from 1 Dec to 15 Jan. Add ?snow=1 to the URL to preview any time.
- * - Flakes drift around the cursor while the mouse is moving; a resting cursor
- *   has no effect. Touch devices get falling snow only.
- * - Off under prefers-reduced-motion, paused while the tab is hidden.
- * - A toggle button (bottom-left) turns it on/off; the choice is remembered.
+ * Self-contained: include this one file and nothing else is needed.
+ *   <script src="static/whimsy/snow/snow.js" defer></script>
+ *
+ * - Runs only from 1 Dec to 15 Jan.
+ * - Tiny flakes fall across the page; they drift around the cursor while the
+ *   mouse moves. A resting cursor has no effect. Touch devices: falling snow only.
+ * - Never blocks clicks (pointer-events: none).
+ * - Off for visitors with "reduce motion" on. Pauses while the tab is hidden.
  */
 (function () {
     'use strict';
 
-    var STORAGE_KEY = 'snowfall';
-    var RADIUS = 90;            // cursor influence radius (px)
+    // ---------- settings ----------
+    var RADIUS = 90;             // cursor influence radius (px)
     var MIN_POINTER_SPEED = 0.6; // below this the cursor counts as resting
-    var DRAG = 0.035;           // how much flakes follow the cursor's direction
-    var PART = 0.05;            // slight parting away from the cursor
-    var MAX_PUSH = 2.2;         // max speed a flake can gain from the cursor
+    var DRAG = 0.035;            // how much flakes follow the cursor's direction
+    var PART = 0.05;             // slight parting away from the cursor
+    var MAX_PUSH = 2.2;          // max speed a flake can gain from the cursor
 
-    // ---------- season & preferences ----------
+    // ---------- season ----------
     function isSnowSeason(d) {
-        var m = d.getMonth();
+        var m = d.getMonth(); // 0 = Jan, 11 = Dec
         return m === 11 || (m === 0 && d.getDate() <= 15);
     }
-
-    var forced = /[?&]snow=1\b/.test(window.location.search);
-    if (!forced && !isSnowSeason(new Date())) return;
+    if (!isSnowSeason(new Date())) return;
 
     var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    function reducedMotion() { return !!(motionQuery && motionQuery.matches); }
 
-    function readPref() {
-        try { return localStorage.getItem(STORAGE_KEY) !== 'off'; } catch (e) { return true; }
-    }
-    function savePref(on) {
-        try { localStorage.setItem(STORAGE_KEY, on ? 'on' : 'off'); } catch (e) { /* ignore */ }
-    }
-
-    // Your theme is set on <body> by the inline script and on <html> by fun-zone,
-    // so check both.
+    // The site sets data-theme on <body> (inline script) or <html> (fun-zone.js).
     function isDark() {
         return document.body.getAttribute('data-theme') === 'dark' ||
             document.documentElement.getAttribute('data-theme') === 'dark';
@@ -125,9 +118,10 @@
         last = now;
         ctx.clearRect(0, 0, w, h);
 
-        // White on dark; your accent blue on light so flakes stay visible.
-        var rgb = isDark() ? '255,255,255' : '0,102,204';
-        var alphaScale = isDark() ? 1 : 0.6;
+        // White on dark; the site's accent blue on light so flakes stay visible.
+        var dark = isDark();
+        var rgb = dark ? '255,255,255' : '0,102,204';
+        var alphaScale = dark ? 1 : 0.6;
 
         if (pointer) {
             pointer.vx = pointer.vx * 0.8 + (moveX / Math.max(step, 0.1)) * 0.2;
@@ -175,8 +169,10 @@
         if (running) return;
         running = true;
         canvas = document.createElement('canvas');
-        canvas.className = 'snowfall-canvas';
         canvas.setAttribute('aria-hidden', 'true');
+        canvas.style.cssText =
+            'position:fixed;inset:0;width:100%;height:100%;' +
+            'pointer-events:none;z-index:999;';
         document.body.appendChild(canvas);
         ctx = canvas.getContext('2d');
         resize();
@@ -201,45 +197,15 @@
         pointer = null;
     }
 
-    // ---------- toggle button ----------
-    var enabled = readPref();
-    var button = null;
-
-    function reducedMotion() { return !!(motionQuery && motionQuery.matches); }
-
     function sync() {
-        if (enabled && !reducedMotion()) start(); else stop();
-        if (button) {
-            button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-            button.setAttribute('aria-label', enabled ? 'Turn snowfall off' : 'Turn snowfall on');
-            button.title = enabled ? 'Turn snowfall off' : 'Turn snowfall on';
-            button.classList.toggle('is-off', !enabled);
-        }
+        if (reducedMotion()) stop(); else start();
     }
 
     function init() {
-        // No button at all for people who've asked for reduced motion.
-        if (!reducedMotion()) {
-            button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'snowfall-toggle';
-            button.innerHTML = '<span aria-hidden="true">❄</span>';
-            button.addEventListener('click', function () {
-                enabled = !enabled;
-                savePref(enabled);
-                sync();
-            });
-            document.body.appendChild(button);
-        }
         sync();
-
         if (motionQuery) {
-            var onChange = function () {
-                if (reducedMotion() && button) { button.remove(); button = null; }
-                sync();
-            };
-            if (motionQuery.addEventListener) motionQuery.addEventListener('change', onChange);
-            else if (motionQuery.addListener) motionQuery.addListener(onChange);
+            if (motionQuery.addEventListener) motionQuery.addEventListener('change', sync);
+            else if (motionQuery.addListener) motionQuery.addListener(sync);
         }
     }
 
