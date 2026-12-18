@@ -9,8 +9,16 @@
  *   mouse moves. A resting cursor has no effect. Touch devices: falling snow only.
  * - Flakes settle on the top edges of cards, buttons and images (SETTLE_ON)
  *   and slowly build up small rounded snow caps.
+ * - Caps keep natural slopes (snow steeper than MAX_SLOPE slides sideways)
+ *   and extra snow at the rounded ends spills off the edge and falls.
  * - Brushing a cap with the moving cursor clears it: the snow is thrown in
  *   the direction you moved, slows in the air, falls, and can land again.
+ *   The cursor's whole path is swept, so fast swipes don't skip gaps.
+ *
+ * Techniques adapted from open-source snow that settles:
+ *   angle of repose: viroforg/obsidian-let-it-snow
+ *   path-swept brushing: artashesmikoyan-lgtm/snowfall-overlay
+ *   gradient caps with a rim: EduardDanilov/snowfall
  * - Never blocks clicks (pointer-events: none).
  * - Off for visitors with "reduce motion" on. Pauses while the tab is hidden.
  */
@@ -30,11 +38,14 @@
     var STICKY_HEADER = '.dashboard-header';
     var MIN_SETTLE_WIDTH = 40;   // ignore elements narrower than this (px)
     var COL = 3;                 // width of one snow column (px)
-    var MAX_CAP = 6;             // max snow height on an edge (px)
-    var EDGE_TAPER = 14;         // caps round off over this distance at each end (px)
+    var MAX_CAP = 9;             // max snow height on an edge (px)
+    var EDGE_TAPER = 27;         // caps round off over this distance at each end (px)
+    var MAX_SLOPE = 1.0;         // max height step between columns; steeper snow slides
 
     // Brushing settled snow with the moving cursor knocks it loose.
-    var CLEAR_RADIUS = 34;       // how close the cursor must pass to a cap (px)
+    var BRUSH = 14;              // half-width of the cursor's "brush" (px)
+    var TOUCH_ABOVE = 4;         // cursor counts as touching this far above the snow (px)
+    var TOUCH_BELOW = 16;        // ...and this far below the element's top edge (px)
     var GRAVITY = 0.06;          // loose snow's pull downward (px/frame²)
     var AIR_X = 0.96;            // horizontal air drag per frame
     var AIR_Y = 0.95;            // vertical air drag per frame (sets fall speed)
@@ -191,7 +202,7 @@
             var i = c + k;
             if (i < 0 || i >= t.h.length) continue;
             var w = Math.exp(-(k * k) / 8);
-            t.h[i] = Math.min(t.h[i] + amount * w, capLimit(t, i));
+            t.h[i] += amount * w; // relaxSnow() keeps it within the cap's shape
         }
         t.any = true;
     }
@@ -220,51 +231,114 @@
     // ---------- knocking settled snow loose ----------
     var loose = [];
 
-    // Where the moving cursor brushes a cap, remove that snow and throw it
-    // in the cursor's direction with a small upward puff.
-    function clearByCursor(sy) {
-        if (!pointer) return;
-        var p = pointer;
-        var speed = Math.hypot(p.vx, p.vy);
-        if (speed < MIN_POINTER_SPEED) return;
+    var brushFrom = null;        // cursor position at the previous frame
+
+    function addLoose(x, y, vx, vy, src) {
+        if (loose.length >= MAX_LOOSE) return;
+        var sp = Math.hypot(vx, vy);
+        if (sp > 5) { vx *= 5 / sp; vy *= 5 / sp; }
+        loose.push({
+            x: x, y: y, vx: vx, vy: vy,
+            r: 0.5 + Math.random() * 0.7,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.5 + Math.random() * 0.45,
+            age: 0,
+            src: src
+        });
+    }
+
+    // Sweep the whole path the cursor travelled since the last frame (so fast
+    // swipes don't skip gaps). Where it actually touches a cap, remove that
+    // snow and throw it the way the cursor was moving, with a small upward puff.
+    function clearByCursor(sy, step) {
+        if (!pointer) { brushFrom = null; return; }
+        var to = { x: pointer.x, y: pointer.y };
+        var from = brushFrom || to;
+        brushFrom = to;
+        var dx = to.x - from.x, dy = to.y - from.y;
+        var dist = Math.hypot(dx, dy);
+        var speed = dist / Math.max(step, 0.1);          // px per frame
+        if (speed < MIN_POINTER_SPEED || dist > 400) return;
         var strength = Math.min(1, speed / 6);
+        var ux = dx / dist, uy = dy / dist;
+        var samples = Math.max(1, Math.ceil(dist / 6));
 
         for (var i = 0; i < targets.length; i++) {
             var t = targets[i];
             if (!t.any) continue;
             var top = t.top - sy;
-            if (top <= clipTop || Math.abs(p.y - top) > CLEAR_RADIUS + MAX_CAP) continue;
+            if (top <= clipTop) continue;
+            if (Math.max(from.y, to.y) < top - MAX_CAP - TOUCH_ABOVE ||
+                Math.min(from.y, to.y) > top + TOUCH_BELOW) continue;
             var left = t.left - window.scrollX;
-            var c0 = Math.max(0, Math.floor((p.x - CLEAR_RADIUS - left) / COL));
-            var c1 = Math.min(t.h.length - 1, Math.ceil((p.x + CLEAR_RADIUS - left) / COL));
-            for (var c = c0; c <= c1; c++) {
-                if (t.h[c] < 0.05) continue;
-                var x = left + c * COL + COL / 2;
-                var y = top - t.h[c] / 2;
-                var dist = Math.hypot(x - p.x, y - p.y);
-                if (dist >= CLEAR_RADIUS) continue;
-                var take = t.h[c] * Math.min(1, (1 - dist / CLEAR_RADIUS) * 1.6 * strength);
-                t.h[c] -= take;
-                t.acc = (t.acc || 0) + take;
-                // Roughly one loose particle per 1.5px of snow removed.
-                while (t.acc >= 1.5) {
-                    t.acc -= 1.5;
-                    if (loose.length >= MAX_LOOSE) continue;
-                    var kick = 0.5 + Math.random() * 0.45;
-                    var q = {
-                        x: x + (Math.random() - 0.5) * COL,
-                        y: top - t.h[c] - Math.random() * 2,
-                        r: 0.5 + Math.random() * 0.7,
-                        vx: p.vx * kick + (Math.random() - 0.5) * 0.9,
-                        vy: p.vy * kick * 0.5 - (0.5 + Math.random() * 1.2),
-                        phase: Math.random() * Math.PI * 2,
-                        alpha: 0.5 + Math.random() * 0.45,
-                        age: 0,
-                        src: t
-                    };
-                    var sp = Math.hypot(q.vx, q.vy);
-                    if (sp > 5) { q.vx *= 5 / sp; q.vy *= 5 / sp; }
-                    loose.push(q);
+
+            for (var s = 0; s <= samples; s++) {
+                var bx = from.x + dx * s / samples;
+                var by = from.y + dy * s / samples;
+                if (by > top + TOUCH_BELOW) continue;
+                var c0 = Math.max(0, Math.floor((bx - BRUSH - left) / COL));
+                var c1 = Math.min(t.h.length - 1, Math.ceil((bx + BRUSH - left) / COL));
+                for (var c = c0; c <= c1; c++) {
+                    if (t.h[c] < 0.05) continue;
+                    if (by < top - t.h[c] - TOUCH_ABOVE) continue; // passing above, not touching
+                    var cx = left + c * COL + COL / 2;
+                    var near = 1 - Math.abs(cx - bx) / BRUSH;
+                    if (near <= 0) continue;
+                    var take = t.h[c] * Math.min(1, near * 1.5 * strength);
+                    t.h[c] -= take;
+                    t.acc = (t.acc || 0) + take;
+                    // Roughly one loose particle per 1.5px of snow removed.
+                    while (t.acc >= 1.5) {
+                        t.acc -= 1.5;
+                        var kick = speed * (0.45 + Math.random() * 0.45);
+                        addLoose(cx + (Math.random() - 0.5) * COL,
+                            top - t.h[c] - Math.random() * 2,
+                            ux * kick + (Math.random() - 0.5) * 0.9,
+                            uy * kick * 0.5 - (0.5 + Math.random() * 1.2),
+                            t);
+                    }
+                }
+            }
+        }
+    }
+
+    // Angle of repose: snow steeper than MAX_SLOPE slides to the lower side,
+    // so caps keep soft natural slopes and cleared gaps fill in gently.
+    // Snow that slides past the rounded ends spills off the edge and falls.
+    function relaxSnow(sy) {
+        for (var i = 0; i < targets.length; i++) {
+            var t = targets[i];
+            if (!t.any) continue;
+            var hs = t.h, n = hs.length;
+            t.ltr = !t.ltr;
+            for (var k = 0; k < n - 1; k++) {
+                var a = t.ltr ? k : n - 2 - k;
+                var d = hs[a] - hs[a + 1];
+                if (d > MAX_SLOPE || d < -MAX_SLOPE) {
+                    var move = (Math.abs(d) - MAX_SLOPE) * 0.5 * (d > 0 ? 1 : -1);
+                    hs[a] -= move;
+                    hs[a + 1] += move;
+                }
+            }
+            var endCols = Math.ceil(EDGE_TAPER / COL);
+            var top = t.top - sy;
+            var left = t.left - window.scrollX;
+            for (var c = 0; c < n; c++) {
+                var lim = capLimit(t, c);
+                if (hs[c] <= lim) continue;
+                var extra = hs[c] - lim;
+                hs[c] = lim;
+                // Only snow near the ends spills off; elsewhere it just packs down.
+                var side = c < endCols ? -1 : (c >= n - endCols ? 1 : 0);
+                if (!side) continue;
+                t.spill = (t.spill || 0) + extra;
+                if (t.spill >= 1.5 && top > clipTop && top < h) {
+                    t.spill -= 1.5;
+                    addLoose(side < 0 ? left - 1 : left + t.width + 1,
+                        top - 1 - Math.random() * 2,
+                        side * (0.15 + Math.random() * 0.35),
+                        0.1 + Math.random() * 0.3,
+                        t);
                 }
             }
         }
@@ -288,9 +362,11 @@
         ctx.beginPath();
         ctx.rect(0, clipTop, w, h - clipTop);
         ctx.clip();
-        // Light mode: pale blue-white so the snow reads against the white page.
-        ctx.fillStyle = dark ? 'rgba(255,255,255,0.95)' : '#eaf2fc';
-        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.5)' : 'rgba(0,102,204,0.3)';
+        // Bright on top, slightly shaded at the base, with a crisp rim.
+        // Light mode is tinted blue so the snow reads against the white page.
+        var topColor = '#ffffff';
+        var baseColor = dark ? '#c9d6e6' : '#d6e5f7';
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.9)' : 'rgba(0,102,204,0.28)';
         ctx.lineWidth = 1;
         for (var i = 0; i < targets.length; i++) {
             var t = targets[i];
@@ -308,6 +384,10 @@
                 px = cx; py = cy;
             }
             ctx.quadraticCurveTo(px, py, left + t.width, top);
+            var grad = ctx.createLinearGradient(0, top - MAX_CAP, 0, top);
+            grad.addColorStop(0, topColor);
+            grad.addColorStop(1, baseColor);
+            ctx.fillStyle = grad;
             ctx.fill(); // fill closes the shape along the element's edge
 
             // Outline only where there is snow, so bare edges stay untouched.
@@ -370,7 +450,8 @@
         lastScrollY = sy;
         if (scrollDelta !== 0) updateClip();
 
-        clearByCursor(sy);
+        clearByCursor(sy, step);
+        relaxSnow(sy);
         drawSettled(sy, dark);
 
         for (var i = 0; i < flakes.length; i++) {
@@ -462,6 +543,7 @@
         refreshTimer = 0;
         targets = [];
         loose = [];
+        brushFrom = null;
         window.removeEventListener('resize', resize);
         window.removeEventListener('resize', refreshTargets);
         window.removeEventListener('pointermove', onPointerMove);
