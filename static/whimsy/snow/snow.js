@@ -19,9 +19,10 @@
  *   angle of repose: viroforg/obsidian-let-it-snow
  *   path-swept brushing: artashesmikoyan-lgtm/snowfall-overlay
  *   gradient caps with a rim: EduardDanilov/snowfall
- * - A tiny tree in the bottom-left toggles it (like LeetCode): snowy when on,
- *   plain when off; hover says "Don't let it snow" / "Let it snow". The
- *   choice is remembered in this browser.
+ * - A tiny tree in the bottom-left toggles it (like LeetCode): Font Awesome's
+ *   tree with twinkling lights and a star, snowy when on, plain when off;
+ *   hover says "Don't let it snow" / "Let it snow". On click it spins, and its
+ *   snow falls off (or drops back on). The choice is remembered in this browser.
  * - Never blocks clicks (pointer-events: none).
  * - Starts off for visitors with "reduce motion" on (the tree can still turn
  *   it on). Pauses while the tab is hidden.
@@ -579,32 +580,60 @@
         try { localStorage.setItem(STORAGE_KEY, on ? 'on' : 'off'); } catch (e) { /* ignore */ }
     }
 
+    // Tree shape: Font Awesome Free 6.5.1 "tree" icon (fa-solid fa-tree), the icon set
+    // this site already loads. Font Awesome Free icons: CC BY 4.0,
+    // https://fontawesome.com/license/free. Copyright 2023 Fonticons, Inc.
+    // Lights, star and snow are drawn on top in the same 448x512 coordinates.
     var TREE_SVG =
-        '<svg viewBox="0 0 32 36" width="30" height="34" aria-hidden="true" focusable="false">' +
-        // trunk
-        '<rect x="14" y="29" width="4" height="5" rx="1" fill="#7a5236"/>' +
-        // three tiers, bottom to top
-        '<path d="M4 30 L16 15 L28 30 Z" fill="#2e7d4f"/>' +
-        '<path d="M7 23 L16 10 L25 23 Z" fill="#358f5a"/>' +
-        '<path d="M10 16 L16 4 L22 16 Z" fill="#3fa065"/>' +
-        // snow on each tier and at the foot (shown only when snowing)
-        '<g class="snow-tree-snow" fill="#ffffff" stroke="#c9d9ec" stroke-width="0.6">' +
-        '<path d="M4 30 Q8 27.6 10.5 28.6 Q13 26.8 16 28.4 Q19 26.8 21.5 28.6 Q24 27.6 28 30 Z"/>' +
-        '<path d="M7 23 Q10 20.8 12.5 21.8 Q16 19.8 19.5 21.8 Q22 20.8 25 23 Z"/>' +
-        '<path d="M10 16 Q12.5 14 14.5 15 Q16 13.6 17.5 15 Q19.5 14 22 16 Z"/>' +
-        '<path d="M13.3 9.2 L16 4 L18.7 9.2 Q16 8 13.3 9.2 Z"/>' +
-        '<ellipse cx="16" cy="34.3" rx="11" ry="1.6"/>' +
+        '<svg viewBox="-20 -70 488 600" width="28" height="34" aria-hidden="true" focusable="false">' +
+        '<defs><linearGradient id="snowTreeGreen" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#3fae6a"/><stop offset="1" stop-color="#1f7a46"/></linearGradient></defs>' +
+        '<path fill="url(#snowTreeGreen)" d="M210.6 5.9L62 169.4c-3.9 4.2-6 9.8-6 15.5C56 197.7 66.3 208 79.1 208H104L30.6 281.4c-4.2 4.2-6.6 10-6.6 16C24 309.9 34.1 320 46.6 320H80L5.4 409.5C1.9 413.7 0 419 0 424.5c0 13 10.5 23.5 23.5 23.5H192v32c0 17.7 14.3 32 32 32s32-14.3 32-32V448H424.5c13 0 23.5-10.5 23.5-23.5c0-5.5-1.9-10.8-5.4-15L368 320h33.4c12.5 0 22.6-10.1 22.6-22.6c0-6-2.4-11.8-6.6-16L344 208h24.9c12.7 0 23.1-10.3 23.1-23.1c0-5.7-2.1-11.3-6-15.5L237.4 5.9C234 2.1 229.1 0 224 0s-10 2.1-13.4 5.9z"/>' +
+        '<rect x="192" y="452" width="64" height="58" rx="14" fill="#8a5a3b"/>' +
+        '<circle class="st-light" style="--d:0.00s" cx="206" cy="100" r="21" fill="#ff4d4d"/>' +
+        '<circle class="st-light" style="--d:0.37s" cx="250" cy="138" r="21" fill="#ffd23f"/>' +
+        '<circle class="st-light" style="--d:0.74s" cx="176" cy="168" r="21" fill="#4dabff"/>' +
+        '<circle class="st-light" style="--d:1.11s" cx="292" cy="186" r="21" fill="#ff7ad9"/>' +
+        '<circle class="st-light" style="--d:1.48s" cx="118" cy="262" r="21" fill="#ffd23f"/>' +
+        '<circle class="st-light" style="--d:0.25s" cx="196" cy="290" r="21" fill="#ff4d4d"/>' +
+        '<circle class="st-light" style="--d:0.62s" cx="282" cy="270" r="21" fill="#7dff9a"/>' +
+        '<circle class="st-light" style="--d:0.99s" cx="352" cy="300" r="21" fill="#4dabff"/>' +
+        '<circle class="st-light" style="--d:1.36s" cx="74" cy="412" r="21" fill="#ff7ad9"/>' +
+        '<circle class="st-light" style="--d:0.13s" cx="156" cy="382" r="21" fill="#4dabff"/>' +
+        '<circle class="st-light" style="--d:0.50s" cx="238" cy="414" r="21" fill="#ffd23f"/>' +
+        '<circle class="st-light" style="--d:0.87s" cx="318" cy="388" r="21" fill="#ff4d4d"/>' +
+        '<circle class="st-light" style="--d:1.24s" cx="394" cy="420" r="21" fill="#7dff9a"/>' +
+        '<g class="st-snow-all" fill="#ffffff" stroke="#c9d9ec" stroke-width="6">' +
+        '<path class="st-snow" style="--i:0;--r:12deg" d="M184 58 L224 14 L264 58 Q244 72 224 62 Q204 72 184 58 Z"/>' +
+        '<path class="st-snow" style="--i:1;--r:-12deg" d="M60 208 Q80 178 112 190 Q144 168 178 186 Q210 166 242 186 Q274 168 306 190 Q336 174 362 190 Q384 186 390 208 Q330 226 290 214 Q250 230 210 214 Q170 230 130 214 Q96 226 60 208 Z"/>' +
+        '<path class="st-snow" style="--i:2;--r:12deg" d="M26 320 Q52 290 88 302 Q126 280 166 298 Q206 278 246 298 Q286 280 324 300 Q360 286 394 302 Q418 298 424 320 Q360 340 316 326 Q270 344 224 326 Q178 344 132 326 Q86 340 26 320 Z"/>' +
+        '<path class="st-snow" style="--i:3;--r:-12deg" d="M2 448 Q34 416 76 430 Q120 406 166 426 Q212 404 258 426 Q304 406 348 428 Q394 412 446 448 Q380 470 330 454 Q280 474 224 456 Q168 474 118 454 Q66 470 2 448 Z"/>' +
+        '<path class="st-snow" style="--i:4;--r:12deg" d="M110 510 Q224 478 338 510 Q224 520 110 510 Z"/>' +
         '</g>' +
+        '<path class="st-star" fill="#ffcc33" stroke="#e0a800" stroke-width="6" d="M224.0,-78.0 L236.3,-45.0 L271.6,-43.5 L244.0,-21.5 L253.4,12.5 L224.0,-7.0 L194.6,12.5 L204.0,-21.5 L176.4,-43.5 L211.7,-45.0 Z"/>' +
         '</svg>';
 
     var TREE_CSS =
         '.snow-tree{position:fixed;left:16px;bottom:16px;z-index:1000;width:40px;height:40px;' +
         'padding:0;margin:0;border:0;border-radius:8px;background:transparent;cursor:pointer;' +
-        'display:flex;align-items:center;justify-content:center;transition:transform .2s ease;}' +
+        'display:flex;align-items:center;justify-content:center;transition:transform .2s ease;perspective:160px;}' +
         '.snow-tree:hover{transform:translateY(-2px);}' +
         '.snow-tree:focus-visible{outline:2px solid #0066cc;outline-offset:2px;}' +
-        '.snow-tree .snow-tree-snow{transition:opacity .3s ease;}' +
-        '.snow-tree.is-off .snow-tree-snow{opacity:0;}' +
+        '.snow-tree svg{overflow:visible;}' +
+        // spin horizontally on click
+        '.snow-tree.is-spinning svg{animation:st-spin .7s ease-in-out;}' +
+        '@keyframes st-spin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}' +
+        // twinkling lights
+        '.snow-tree .st-light{animation:st-twinkle 1.6s ease-in-out infinite;animation-delay:var(--d);}' +
+        '@keyframes st-twinkle{0%,100%{opacity:1}50%{opacity:.35}}' +
+        // snow: each piece falls off (turning off) or drops into place (turning on)
+        '.snow-tree .st-snow{transform-box:fill-box;transform-origin:center;}' +
+        '.snow-tree.is-off .st-snow{opacity:0;}' +
+        '.snow-tree.is-shedding .st-snow{animation:st-fall .75s ease-in forwards;animation-delay:calc(var(--i) * 70ms);}' +
+        '@keyframes st-fall{0%{transform:none;opacity:1}100%{transform:translateY(260px) rotate(var(--r));opacity:0}}' +
+        '.snow-tree.is-settling .st-snow{animation:st-settle .6s ease-out backwards;animation-delay:calc((4 - var(--i)) * 70ms);}' +
+        '@keyframes st-settle{0%{transform:translateY(-120px);opacity:0}100%{transform:none;opacity:1}}' +
+        '@media (prefers-reduced-motion:reduce){.snow-tree svg,.snow-tree .st-light,.snow-tree .st-snow{animation:none!important;}}' +
         '.snow-tree::after{content:attr(data-tip);position:absolute;left:calc(100% + 8px);top:50%;' +
         'transform:translateY(-50%);white-space:nowrap;padding:5px 9px;border-radius:6px;' +
         'background:#1f2328;color:#fff;font:500 12px/1.2 system-ui,-apple-system,sans-serif;' +
@@ -620,7 +649,30 @@
         tree.setAttribute('data-tip', tip);
         tree.setAttribute('aria-label', tip);
         tree.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-        tree.classList.toggle('is-off', !enabled);
+        if (!treeBusy) tree.classList.toggle('is-off', !enabled);
+    }
+
+    // Click animation: the tree spins once; turning snow off, its snow falls
+    // off piece by piece; turning it on, snow drops back onto the branches.
+    var treeBusy = false;
+    var SPIN_MS = 1100; // long enough for the spin and the last snow piece
+
+    function animateTree(turningOn) {
+        treeBusy = true;
+        tree.classList.remove('is-spinning', 'is-shedding', 'is-settling');
+        void tree.offsetWidth; // restart the CSS animations
+        tree.classList.add('is-spinning');
+        if (turningOn) {
+            tree.classList.remove('is-off');
+            tree.classList.add('is-settling');
+        } else {
+            tree.classList.add('is-shedding');
+        }
+        setTimeout(function () {
+            tree.classList.remove('is-spinning', 'is-shedding', 'is-settling');
+            treeBusy = false;
+            tree.classList.toggle('is-off', !enabled);
+        }, reducedMotion() ? 0 : SPIN_MS);
     }
 
     function addTree() {
@@ -632,8 +684,10 @@
         tree.className = 'snow-tree';
         tree.innerHTML = TREE_SVG;
         tree.addEventListener('click', function () {
+            if (treeBusy) return; // let the current animation finish
             enabled = !enabled;
             savePref(enabled);
+            animateTree(enabled);
             sync();
         });
         document.body.appendChild(tree);
