@@ -6,7 +6,7 @@ removing that tag turns it off.
 
 | Folder  | What it does                                                        | Included in `index.html` as                                    |
 |---------|---------------------------------------------------------------------|----------------------------------------------------------------|
-| `snow/` | Winter snow, 1 Dec to 15 Jan: drifts around the moving cursor and settles on cards, buttons and images; brushing settled snow with the moving cursor knocks it off in that direction (inspired by LeetCode). Edit `SETTLE_ON` at the top of `snow.js` to change where it settles. | `<script src="static/whimsy/snow/snow.js" defer></script>` |
+| `snow/` | Winter snow, 1 Dec to 15 Jan: drifts around the moving cursor and settles on cards, buttons and images; brushing settled snow with the moving cursor knocks it off in that direction. A tiny tree in the bottom-left turns it on or off ("Let it snow" / "Don't let it snow"), remembered per browser (inspired by LeetCode). Edit `SETTLE_ON` at the top of `snow.js` to change where it settles. | `<script src="static/whimsy/snow/snow.js" defer></script>` |
 
 ## Adding a new one
 

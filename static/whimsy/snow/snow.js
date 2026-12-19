@@ -19,8 +19,12 @@
  *   angle of repose: viroforg/obsidian-let-it-snow
  *   path-swept brushing: artashesmikoyan-lgtm/snowfall-overlay
  *   gradient caps with a rim: EduardDanilov/snowfall
+ * - A tiny tree in the bottom-left toggles it (like LeetCode): snowy when on,
+ *   plain when off; hover says "Don't let it snow" / "Let it snow". The
+ *   choice is remembered in this browser.
  * - Never blocks clicks (pointer-events: none).
- * - Off for visitors with "reduce motion" on. Pauses while the tab is hidden.
+ * - Starts off for visitors with "reduce motion" on (the tree can still turn
+ *   it on). Pauses while the tab is hidden.
  */
 (function () {
     'use strict';
@@ -555,15 +559,104 @@
         pointer = null;
     }
 
+    // ---------- the tree toggle (bottom-left) ----------
+    // A tiny pine tree. Snowy when snow is on, plain when it's off.
+    // Hover/focus shows "Don't let it snow" / "Let it snow"; click toggles.
+    var STORAGE_KEY = 'snowfall';
+    var enabled = true;
+    var tree = null;
+
+    function readPref() {
+        try {
+            var v = localStorage.getItem(STORAGE_KEY);
+            if (v === 'on') return true;
+            if (v === 'off') return false;
+        } catch (e) { /* storage blocked */ }
+        return !reducedMotion(); // no saved choice: off for "reduce motion"
+    }
+
+    function savePref(on) {
+        try { localStorage.setItem(STORAGE_KEY, on ? 'on' : 'off'); } catch (e) { /* ignore */ }
+    }
+
+    var TREE_SVG =
+        '<svg viewBox="0 0 32 36" width="30" height="34" aria-hidden="true" focusable="false">' +
+        // trunk
+        '<rect x="14" y="29" width="4" height="5" rx="1" fill="#7a5236"/>' +
+        // three tiers, bottom to top
+        '<path d="M4 30 L16 15 L28 30 Z" fill="#2e7d4f"/>' +
+        '<path d="M7 23 L16 10 L25 23 Z" fill="#358f5a"/>' +
+        '<path d="M10 16 L16 4 L22 16 Z" fill="#3fa065"/>' +
+        // snow on each tier and at the foot (shown only when snowing)
+        '<g class="snow-tree-snow" fill="#ffffff" stroke="#c9d9ec" stroke-width="0.6">' +
+        '<path d="M4 30 Q8 27.6 10.5 28.6 Q13 26.8 16 28.4 Q19 26.8 21.5 28.6 Q24 27.6 28 30 Z"/>' +
+        '<path d="M7 23 Q10 20.8 12.5 21.8 Q16 19.8 19.5 21.8 Q22 20.8 25 23 Z"/>' +
+        '<path d="M10 16 Q12.5 14 14.5 15 Q16 13.6 17.5 15 Q19.5 14 22 16 Z"/>' +
+        '<path d="M13.3 9.2 L16 4 L18.7 9.2 Q16 8 13.3 9.2 Z"/>' +
+        '<ellipse cx="16" cy="34.3" rx="11" ry="1.6"/>' +
+        '</g>' +
+        '</svg>';
+
+    var TREE_CSS =
+        '.snow-tree{position:fixed;left:16px;bottom:16px;z-index:1000;width:40px;height:40px;' +
+        'padding:0;margin:0;border:0;border-radius:8px;background:transparent;cursor:pointer;' +
+        'display:flex;align-items:center;justify-content:center;transition:transform .2s ease;}' +
+        '.snow-tree:hover{transform:translateY(-2px);}' +
+        '.snow-tree:focus-visible{outline:2px solid #0066cc;outline-offset:2px;}' +
+        '.snow-tree .snow-tree-snow{transition:opacity .3s ease;}' +
+        '.snow-tree.is-off .snow-tree-snow{opacity:0;}' +
+        '.snow-tree::after{content:attr(data-tip);position:absolute;left:calc(100% + 8px);top:50%;' +
+        'transform:translateY(-50%);white-space:nowrap;padding:5px 9px;border-radius:6px;' +
+        'background:#1f2328;color:#fff;font:500 12px/1.2 system-ui,-apple-system,sans-serif;' +
+        'opacity:0;pointer-events:none;transition:opacity .15s ease;}' +
+        '.snow-tree:hover::after,.snow-tree:focus-visible::after{opacity:1;}' +
+        '[data-theme="dark"] .snow-tree::after{background:#f0f2f5;color:#111;}' +
+        '@media (hover:none){.snow-tree::after{display:none;}}' +
+        '@media (max-width:768px){.snow-tree{left:10px;bottom:10px;}}';
+
+    function updateTree() {
+        if (!tree) return;
+        var tip = enabled ? "Don't let it snow" : 'Let it snow';
+        tree.setAttribute('data-tip', tip);
+        tree.setAttribute('aria-label', tip);
+        tree.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+        tree.classList.toggle('is-off', !enabled);
+    }
+
+    function addTree() {
+        var style = document.createElement('style');
+        style.textContent = TREE_CSS;
+        document.head.appendChild(style);
+        tree = document.createElement('button');
+        tree.type = 'button';
+        tree.className = 'snow-tree';
+        tree.innerHTML = TREE_SVG;
+        tree.addEventListener('click', function () {
+            enabled = !enabled;
+            savePref(enabled);
+            sync();
+        });
+        document.body.appendChild(tree);
+    }
+
     function sync() {
-        if (reducedMotion()) stop(); else start();
+        if (enabled) start(); else stop();
+        updateTree();
     }
 
     function init() {
+        enabled = readPref();
+        addTree();
         sync();
+        // If "reduce motion" changes and the visitor never chose, follow it.
         if (motionQuery) {
-            if (motionQuery.addEventListener) motionQuery.addEventListener('change', sync);
-            else if (motionQuery.addListener) motionQuery.addListener(sync);
+            var onChange = function () {
+                var saved = null;
+                try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+                if (saved !== 'on' && saved !== 'off') { enabled = !reducedMotion(); sync(); }
+            };
+            if (motionQuery.addEventListener) motionQuery.addEventListener('change', onChange);
+            else if (motionQuery.addListener) motionQuery.addListener(onChange);
         }
     }
 
