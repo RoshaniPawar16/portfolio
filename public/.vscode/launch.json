@@ -8,7 +8,7 @@
             "type": "chrome",
             "request": "launch",
             "name": "Open index.html",
-            "file": "/Users/roshani/Downloads/Personal_Website/public/index.html"
+            "file": "/Users/roshani/Projects/personal-website/public/index.html"
         }
     ]
 }
