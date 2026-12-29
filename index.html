@@ -69,12 +69,12 @@
             <div class="col-lg-8">
                 <div class="hero-content">
                     <div class="status-badge">
-                        <i class="fas fa-graduation-cap"></i>
-                        <span class="status-text">Currently: AI for Medicine Specialization · deeplearning.ai / Coursera</span>
+                        <i class="fas fa-hospital"></i>
+                        <span class="status-text">Currently: Programmer at CHaRT · University of Aberdeen</span>
                     </div>
                     <h2 class="hero-heading">Curious About How AI Actually Thinks</h2>
                     <p class="hero-description">
-                        MSc in AI (2025), researching temporal biases in language models. Now expanding into medical AI while bringing three years building production systems in healthcare and enterprise environments. Looking to bridge research and engineering through doctoral research in computational biology, clinical data and modelling.
+                        MSc in AI (2025), with three years building production systems in healthcare and enterprise environments. Currently programming clinical trial systems at the University of Aberdeen while working on medical AI — testing whether models hold up across genomics, cancer biomarkers, health records, imaging, and biosignals.
                     </p>
                     <div class="availability-status">
                         <div class="status-dot"></div>
@@ -203,7 +203,7 @@
                             <i class="fas fa-chart-line"></i>
                             <div>
                                 <strong>Linear Programming Methods</strong>
-                                <span>Innovative approaches for temporal distribution inference</span>
+                                <span>Constrained linear programming over BPE merge steps</span>
                             </div>
                         </div>
                         <div class="highlight-item">
@@ -252,6 +252,37 @@
                                     <a href="https://github.com/RoshaniPawar16/alphamissense-cftr" target="_blank" rel="noopener" class="project-image-link" title="View project on GitHub">
                                         <div class="project-image-placeholder">
                                             <i class="fas fa-dna"></i>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="project-item">
+                                <div class="project-content-wrapper">
+                                    <div class="project-text">
+                                        <div class="project-header">
+                                            <h5>Audit of a Published Immunotherapy Score (LORIS)</h5>
+                                            <span class="tech-tag research">Oncology Audit</span>
+                                        </div>
+                                        <p>LORIS (Chang et al., Nature Cancer, 2024) predicts lung-cancer immunotherapy response from five inputs. Before trusting the score, I checked whether its test patients were actually unseen: 89 of 246 records in the Vanguri test set matched training records on four clinical and genomic variables, with survival agreeing within 0.5 months in 55 of 56 pairs that recorded it. Excluding those records, LORIS gave no clear gain over PD-L1 and TMB alone across four test sets (AUC differences −0.03 to +0.02).</p>
+
+                                        <a class="btn btn-sm btn-outline" data-toggle="collapse" href="#lorisDetails" role="button" aria-expanded="false" style="margin-top: 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; padding: 0.4rem 0.8rem;">
+                                            <i class="fas fa-chevron-down"></i> Read More
+                                        </a>
+
+                                        <div class="collapse" id="lorisDetails" style="margin-top: 1rem;">
+                                            <div style="padding: 1rem; background: var(--bg-primary); border-left: 2px solid var(--accent-primary); border-radius: 2px;">
+                                                <p>Shuffling one input at a time showed the score depended mostly on PD-L1 (up to 0.16 AUC loss on Vanguri) and TMB (0.04 to 0.11 loss across test sets), with little contribution from prior therapy, albumin, or NLR. All checks run directly from the authors' shared data.</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="project-tech">
+                                            <span>Python</span><span>Model Validation</span><span>Leakage Audit</span><span>Oncology</span><span>Reproducibility</span>
+                                        </div>
+                                    </div>
+                                    <a href="https://github.com/RoshaniPawar16/loris-nsclc-check" target="_blank" rel="noopener" class="project-image-link" title="View project on GitHub">
+                                        <div class="project-image-placeholder">
+                                            <i class="fas fa-magnifying-glass-chart"></i>
                                         </div>
                                     </a>
                                 </div>
@@ -364,7 +395,7 @@
                                             <h5>Next-Diagnosis Prediction on Health Trajectories</h5>
                                             <span class="tech-tag research">Health Records</span>
                                         </div>
-                                        <p>Transformer written from scratch in PyTorch that predicts a patient's next recorded diagnosis on a synthetic cohort in the Delphi-2M data format, compared with count-based baselines.</p>
+                                        <p>Built a causal transformer from scratch in PyTorch to predict a patient's next recorded diagnosis on a synthetic cohort in Delphi-2M format (7,143 validation patients; 511 eligible diseases). Mean per-disease AUROC reached 0.702 against 0.648 for a tuned age–sex baseline (gain +0.054, 95% CI 0.051–0.057; 3 seeds: 0.700–0.702), with 12 of 16 pre-declared cardiometabolic codes above baseline. Passed a leakage check with a positive control; shuffling diagnosis order removed the NLL gain and about a third of the AUROC gain, and calibration checks showed top-bin overconfidence (0.141 predicted vs 0.107 observed).</p>
                                         <div class="project-tech">
                                             <span>PyTorch</span><span>NumPy</span><span>Transformer</span><span>Health Trajectories</span>
                                         </div>
@@ -392,6 +423,26 @@
                                     <a href="https://github.com/RoshaniPawar16/ecg-ptbxl-classification" target="_blank" rel="noopener" class="project-image-link" title="View project on GitHub">
                                         <div class="project-image-placeholder">
                                             <i class="fas fa-wave-square"></i>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="project-item">
+                                <div class="project-content-wrapper">
+                                    <div class="project-text">
+                                        <div class="project-header">
+                                            <h5>Clinical and Research Code Guidelines</h5>
+                                            <span class="tech-tag professional">Governance &amp; Engineering</span>
+                                        </div>
+                                        <p>Rules for AI coding tools (AGENTS.md, CLAUDE.md, and Cursor) built from failure modes I hit directly in NHS clinical trials, clinical decision support, and biomedical ML audits. Covers seven checks: deterministic seeding, database-level audit trails, logged data exclusions, uncertainty reporting, explicit assumptions, join and provenance verification, and patient-disjoint splits with git-history checks. Backed by eight peer-reviewed papers and reporting guidelines (including TRIPOD+AI, REFORMS, and PROBAST+AI) and an automated sync check.</p>
+                                        <div class="project-tech">
+                                            <span>AGENTS.md</span><span>Clinical Governance</span><span>Reproducibility</span><span>Data Leakage</span><span>Python</span>
+                                        </div>
+                                    </div>
+                                    <a href="https://github.com/RoshaniPawar16/clinical-code-guidelines" target="_blank" rel="noopener" class="project-image-link" title="View project on GitHub">
+                                        <div class="project-image-placeholder">
+                                            <i class="fas fa-shield-halved"></i>
                                         </div>
                                     </a>
                                 </div>
